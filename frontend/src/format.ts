@@ -32,6 +32,11 @@ export function getSemesterPhase({ startDate, endDate }: Semester): SemesterPhas
 
 export const formatGrade = (grade: number) => grade.toFixed(1).replace('.', ',')
 
+export const formatFileSize = (bytes: number) =>
+  bytes < 1_000_000
+    ? `${Math.ceil(bytes / 1000)} KB`
+    : `${(bytes / 1_000_000).toFixed(1).replace('.', ',')} MB`
+
 const formatRoom = (room: string) => (room ? ` (${room})` : '')
 
 export function formatLecture({ day, startTime, endTime, room, interval }: Lecture) {
@@ -59,3 +64,5 @@ export function formatGradingPart(part: GradingPart) {
   const day = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(`${date}T00:00`).getDay()]
   return `${isSubmission(part) ? 'bis ' : ''}${day}, ${formatDate(date)}${time}${formatRoom(room)}`
 }
+
+export const formatNoteTitle = (title: string) => title.trim() || 'Neue Notiz'

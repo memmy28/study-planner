@@ -1,12 +1,15 @@
 import { Router, type Request, type Response } from 'express'
-import { moduleSchema } from '../moduleSchema.ts'
+import { moduleSchema, moduleStatusSchema } from '../moduleSchema.ts'
 import {
   deleteModule,
   findModule,
   findModules,
   saveModule,
+  setModuleStatus,
   semestersShareOwnStudyCourse,
 } from '../modules.ts'
+import { createNoteSection, findNoteSections } from '../notes.ts'
+import { getName } from '../validation.ts'
 
 const router = Router()
 
@@ -39,6 +42,30 @@ router.put('/:id', (req, res) => {
   const module = findModule(req.user.id, Number(req.params.id))
   if (!module) return res.status(404).json({ error: 'Modul nicht gefunden.' })
   handleSave(req, res, module.id)
+})
+
+router.patch('/:id', (req, res) => {
+  const module = findModule(req.user.id, Number(req.params.id))
+  if (!module) return res.status(404).json({ error: 'Modul nicht gefunden.' })
+  const result = moduleStatusSchema.safeParse(req.body?.status)
+  if (!result.success) return res.status(400).json({ error: result.error.issues[0].message })
+
+  setModuleStatus(module.id, result.data)
+  res.json({ ...module, status: result.data })
+})
+
+router.get('/:id/note-sections', (req, res) => {
+  const module = findModule(req.user.id, Number(req.params.id))
+  if (!module) return res.status(404).json({ error: 'Modul nicht gefunden.' })
+  res.json(findNoteSections(module.id))
+})
+
+router.post('/:id/note-sections', (req, res) => {
+  const module = findModule(req.user.id, Number(req.params.id))
+  if (!module) return res.status(404).json({ error: 'Modul nicht gefunden.' })
+  const name = getName(req.body?.name)
+  if (!name) return res.status(400).json({ error: 'Bitte gib einen Namen ein.' })
+  res.status(201).json(createNoteSection(module.id, name))
 })
 
 router.delete('/:id', (req, res) => {

@@ -47,8 +47,33 @@ export interface TaskRow {
   title: string
   subject: string
   due_date: string | null
+  important: number
   done: number
   created_at: string
+  module_id: number | null
+  module_name: string | null
+  module_color: string | null
+}
+
+export interface NoteSectionRow {
+  id: number
+  module_id: number
+  name: string
+}
+
+export interface NoteRow {
+  id: number
+  section_id: number
+  title: string
+  content: string | null
+}
+
+export interface NoteFileRow {
+  id: number
+  note_id: number
+  name: string
+  size: number
+  data: Buffer
 }
 
 export interface ProfessorRow {
@@ -114,7 +139,9 @@ export interface Task {
   title: string
   subject: string
   dueDate: string | null
+  important: boolean
   done: boolean
+  module: { id: number; name: string; color: string } | null
 }
 
 declare global {

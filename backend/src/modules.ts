@@ -238,6 +238,9 @@ export const saveModule = db.transaction(
 export const deleteModule = (userId: number, moduleId: number) =>
   db.prepare('DELETE FROM module WHERE id = ? AND user_id = ?').run(moduleId, userId).changes > 0
 
+export const setModuleStatus = (moduleId: number, status: ModuleRow['status']) =>
+  db.prepare('UPDATE module SET status = ? WHERE id = ?').run(status, moduleId)
+
 export const setGradingPartDone = (userId: number, partId: number, done: boolean) =>
   db
     .prepare(

@@ -1,5 +1,5 @@
 import { useState, type ElementType } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import {
   Alert,
   Box,
@@ -60,6 +60,7 @@ function SidebarItem({ label, icon: Icon, ...buttonProps }: SidebarItemProps) {
 export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const user = useUser()
   const { logout } = useAuth()
+  const { pathname } = useLocation()
   const [error, setError] = useState('')
 
   const linkProps = { component: NavLink, end: true, onClick: onNavigate }
@@ -70,7 +71,12 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <List disablePadding>
         {(user.studyCourse ? mainLinks : setupLinks).map((link) => (
-          <SidebarItem key={link.to} {...link} {...linkProps} />
+          <SidebarItem
+            key={link.to}
+            {...link}
+            {...linkProps}
+            className={link.to === '/module' && pathname.startsWith('/modul/') ? 'active' : undefined}
+          />
         ))}
       </List>
 

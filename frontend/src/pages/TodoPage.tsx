@@ -1,57 +1,12 @@
-import { useEffect, useState, type ChangeEvent, type SubmitEvent } from 'react'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  IconButton,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
-  Paper,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material'
-import { CheckSquareIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
-import { createTask, deleteTask, getTasks, updateTask } from '../api/tasks.ts'
+import { Alert, Box, Typography } from '@mui/material'
+import { CheckSquareIcon } from '@phosphor-icons/react'
 import EmptyState from '../components/EmptyState.tsx'
-import { formatDate } from '../format.ts'
-import type { Task } from '../types.ts'
-
-const emptyForm = { title: '', subject: '', dueDate: '' }
+import TaskForm from '../components/TaskForm.tsx'
+import TaskList from '../components/TaskList.tsx'
+import { useTasks } from '../useTasks.ts'
 
 export default function TodoPage() {
-  const [tasks, setTasks] = useState<Task[] | null>(null)
-  const [form, setForm] = useState(emptyForm)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    getTasks()
-      .then(setTasks)
-      .catch((err) => setError(err.message))
-  }, [])
-
-  async function save(action: () => Promise<unknown>) {
-    try {
-      await action()
-      setTasks(await getTasks())
-      setError('')
-      return true
-    } catch (err) {
-      setError((err as Error).message)
-      return false
-    }
-  }
-
-  async function handleSubmit(event: SubmitEvent) {
-    event.preventDefault()
-    const saved = await save(() => createTask({ ...form, dueDate: form.dueDate || null }))
-    if (saved) setForm(emptyForm)
-  }
-
-  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm({ ...form, [event.target.name]: event.target.value })
+  const { tasks, error, addTask, toggleTask, removeTask } = useTasks(null)
 
   return (
     <>
@@ -63,88 +18,17 @@ export default function TodoPage() {
         </Alert>
       )}
 
-      <Stack
-        component="form"
-        onSubmit={handleSubmit}
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={1.5}
-        sx={{ my: 3 }}
-      >
-        <TextField
-          label="Neue Aufgabe"
-          name="title"
-          size="small"
-          value={form.title}
-          onChange={handleChange}
-          required
-          sx={{ flex: 2 }}
-        />
-        <TextField
-          label="Fach"
-          name="subject"
-          size="small"
-          value={form.subject}
-          onChange={handleChange}
-          sx={{ flex: 1 }}
-        />
-        <TextField
-          label="Fällig am"
-          name="dueDate"
-          type="date"
-          size="small"
-          value={form.dueDate}
-          onChange={handleChange}
-          slotProps={{ inputLabel: { shrink: true } }}
-        />
-        <Button type="submit" variant="contained" startIcon={<PlusIcon />}>
-          Hinzufügen
-        </Button>
-      </Stack>
+      <Box sx={{ my: 3 }}>
+        <TaskForm moduleId={null} onSubmit={addTask} />
+      </Box>
 
       {tasks?.length === 0 && (
-        <EmptyState icon={CheckSquareIcon}>Gerade steht nichts an. Füge oben eine Aufgabe hinzu.</EmptyState>
+        <EmptyState icon={CheckSquareIcon}>
+          Gerade steht nichts an. Füge oben eine Aufgabe hinzu.
+        </EmptyState>
       )}
-
       {tasks && tasks.length > 0 && (
-        <Paper>
-          <List disablePadding>
-            {tasks.map((task, index) => (
-              <ListItem
-                key={task.id}
-                divider={index < tasks.length - 1}
-                secondaryAction={
-                  <IconButton
-                    edge="end"
-                    aria-label={`${task.title} löschen`}
-                    onClick={() => save(() => deleteTask(task.id))}
-                  >
-                    <TrashIcon size={20} />
-                  </IconButton>
-                }
-              >
-                <ListItemIcon sx={{ minWidth: 44 }}>
-                  <Checkbox
-                    edge="start"
-                    checked={task.done}
-                    onChange={() => save(() => updateTask(task.id, { done: !task.done }))}
-                    slotProps={{ input: { 'aria-label': `${task.title} erledigt` } }}
-                  />
-                </ListItemIcon>
-                <ListItemText
-                  primary={task.title}
-                  secondary={[task.subject, task.dueDate && `Fällig am ${formatDate(task.dueDate)}`]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  sx={{
-                    overflowWrap: 'anywhere',
-                    textDecoration: task.done ? 'line-through' : 'none',
-                    opacity: task.done ? 0.6 : 1,
-                  }}
-                />
-              </ListItem>
-            ))}
-          </List>
-        </Paper>
+        <TaskList tasks={tasks} showModule onToggle={toggleTask} onDelete={removeTask} />
       )}
     </>
   )

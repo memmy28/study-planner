@@ -19,8 +19,10 @@ export default function HeadingRow({ variant, title, badge, children }: HeadingR
         gap: 1.5,
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography variant={variant}>{title}</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+        <Typography variant={variant} sx={{ overflowWrap: 'anywhere', minWidth: 0 }}>
+          {title}
+        </Typography>
         {badge}
       </Box>
       {children}

@@ -64,12 +64,14 @@ const lecture = z
     error: 'Die Vorlesung muss nach ihrem Beginn enden.',
   })
 
+export const moduleStatusSchema = z.enum(['upcoming', 'ongoing', 'passed', 'aborted'], {
+  error: 'Bitte wähle den Status des Moduls.',
+})
+
 export const moduleSchema = z.object({
   name: text.min(1, { error: 'Bitte gib einen Namen ein.' }),
   color: z.string().regex(/^#[0-9a-f]{6}$/i, { error: 'Die Farbe ist ungültig.' }),
-  status: z.enum(['upcoming', 'ongoing', 'passed', 'aborted'], {
-    error: 'Bitte wähle den Status des Moduls.',
-  }),
+  status: moduleStatusSchema,
   semesterIds: z
     .array(z.number().int())
     .min(1, { error: 'Bitte wähle mindestens ein Semester.' })

@@ -3,3 +3,5 @@ export const isValidDate = (value: unknown): value is string => {
   const date = new Date(`${value}T00:00:00Z`)
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
 }
+
+export const getName = (value: unknown) => (typeof value === 'string' ? value.trim() : '')

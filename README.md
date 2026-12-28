@@ -62,11 +62,13 @@ Then open http://localhost:2400.
 In `backend/data/study-planner.db`, created the first time the backend starts.
 It is not committed to git. Delete the file to start with an empty database.
 
-Tables: `study_courses`, `semester` (each belongs to one study course), `users` (with their active study course), `user_study_courses` (which study courses a user has), `module`, `module_semester` (which semesters a module runs in), `professor`, `lecture`, `grade` (one attempt at a module), `grading_part`, `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course).
+Tables: `study_courses`, `semester` (each belongs to one study course), `users` (with their active study course), `user_study_courses` (which study courses a user has), `module`, `module_semester` (which semesters a module runs in), `professor`, `lecture`, `grade` (one attempt at a module), `grading_part`, `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course, and optionally to a module), `note_section` (the note areas of a module), `note`, `note_file` (uploaded images and documents, stored inside the database).
+
+The text of a note is stored as JSON in the format of the Tiptap editor. Lists such as the notes of a section are not stored as arrays: each note stores the ID of its section, and the API builds the array.
 
 ## API
 
-All `/api/user`, `/api/tasks`, `/api/modules`, `/api/grading-parts`, `/api/professors`, `/api/semesters` and `/api/study-courses` routes need a login.
+All `/api/user`, `/api/tasks`, `/api/modules`, `/api/note-sections`, `/api/notes`, `/api/files`, `/api/grading-parts`, `/api/professors`, `/api/semesters` and `/api/study-courses` routes need a login.
 
 | Method | URL | What it does |
 | --- | --- | --- |
@@ -85,10 +87,22 @@ All `/api/user`, `/api/tasks`, `/api/modules`, `/api/grading-parts`, `/api/profe
 | POST | `/api/modules` | Add a module |
 | GET | `/api/modules/:id` | Get one module |
 | PUT | `/api/modules/:id` | Change a module |
-| DELETE | `/api/modules/:id` | Delete a module |
+| PATCH | `/api/modules/:id` | Change only the status of a module (`status`) |
+| DELETE | `/api/modules/:id` | Delete a module with its tasks, notes and files |
+| GET | `/api/modules/:id/note-sections` | List the note sections with their notes and files |
+| POST | `/api/modules/:id/note-sections` | Add a note section (`name`) |
+| PATCH | `/api/note-sections/:id` | Rename a note section |
+| DELETE | `/api/note-sections/:id` | Delete a note section with its notes and files |
+| POST | `/api/note-sections/:id/notes` | Add an empty note |
+| GET | `/api/notes/:id` | Get one note with its content |
+| PATCH | `/api/notes/:id` | Change a note (`title`, `content`) |
+| DELETE | `/api/notes/:id` | Delete a note with its files |
+| POST | `/api/notes/:id/files?name=…` | Upload a file (the request body, at most 50 MB) |
+| GET | `/api/files/:id` | Open a file |
+| DELETE | `/api/files/:id` | Delete a file and remove it from the notes |
 | PATCH | `/api/grading-parts/:id` | Tick off a grading part (`done`) |
 | GET | `/api/professors` | List your professors |
-| GET | `/api/tasks` | List tasks of the active study course |
-| POST | `/api/tasks` | Create a task (`title`, `subject`, `dueDate`) |
+| GET | `/api/tasks` | List tasks of the active study course, or of one module with `?moduleId=` |
+| POST | `/api/tasks` | Create a task (`title`, `subject`, `dueDate`, `important`, `moduleId`) |
 | PATCH | `/api/tasks/:id` | Change a task |
 | DELETE | `/api/tasks/:id` | Delete a task |

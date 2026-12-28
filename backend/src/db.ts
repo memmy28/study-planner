@@ -101,6 +101,27 @@ db.exec(`
 
   ${CREATE_GRADING_PART}
 
+  CREATE TABLE IF NOT EXISTS note_section (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    module_id INTEGER NOT NULL REFERENCES module(id) ON DELETE CASCADE,
+    name      TEXT    NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS note (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    section_id INTEGER NOT NULL REFERENCES note_section(id) ON DELETE CASCADE,
+    title      TEXT    NOT NULL DEFAULT '',
+    content    TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS note_file (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    note_id INTEGER NOT NULL REFERENCES note(id) ON DELETE CASCADE,
+    name    TEXT    NOT NULL,
+    size    INTEGER NOT NULL,
+    data    BLOB    NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT    PRIMARY KEY,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -111,9 +132,11 @@ db.exec(`
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     study_course_id INTEGER REFERENCES study_courses(id) ON DELETE CASCADE,
+    module_id  INTEGER REFERENCES module(id) ON DELETE CASCADE,
     title      TEXT    NOT NULL,
     subject    TEXT    NOT NULL DEFAULT '',
     due_date   TEXT,
+    important  INTEGER NOT NULL DEFAULT 0,
     done       INTEGER NOT NULL DEFAULT 0,
     created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
   )
@@ -138,6 +161,13 @@ if (!hasColumn('tasks', 'study_course_id')) {
     UPDATE tasks SET study_course_id =
       (SELECT study_course_id FROM users WHERE users.id = tasks.user_id);
   `)
+}
+
+if (!hasColumn('tasks', 'module_id')) {
+  db.exec('ALTER TABLE tasks ADD COLUMN module_id INTEGER REFERENCES module(id) ON DELETE CASCADE')
+}
+if (!hasColumn('tasks', 'important')) {
+  db.exec('ALTER TABLE tasks ADD COLUMN important INTEGER NOT NULL DEFAULT 0')
 }
 
 const gradingPartColumns = db.pragma('table_info(grading_part)') as {

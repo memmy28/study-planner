@@ -1,3 +1,5 @@
+import type { JSONContent } from '@tiptap/core'
+
 export interface Semester {
   id: number
   kind: 'winter' | 'summer'
@@ -88,5 +90,32 @@ export interface Task {
   title: string
   subject: string
   dueDate: string | null // YYYY-MM-DD
+  important: boolean
   done: boolean
+  module: Pick<Module, 'id' | 'name' | 'color'> | null
+}
+
+export interface NoteFile {
+  id: number
+  name: string
+  size: number
+  kind: 'image' | 'pdf' | 'other'
+}
+
+export interface NoteSummary {
+  id: number
+  title: string
+  files: NoteFile[]
+}
+
+export interface NoteSection {
+  id: number
+  name: string
+  notes: NoteSummary[]
+}
+
+export interface Note {
+  id: number
+  title: string
+  content: JSONContent | null
 }
