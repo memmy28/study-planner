@@ -12,6 +12,8 @@ declare module '@mui/material/styles' {
   }
 }
 
+const headingFont = '"Metal Mania", system-ui, sans-serif'
+
 const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {
@@ -38,14 +40,19 @@ const theme = createTheme({
   },
   typography: {
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
-    h1: { fontSize: '1.75rem', fontWeight: 700 },
-    h2: { fontSize: '1.1rem', fontWeight: 600 },
+    h1: { fontFamily: headingFont, fontSize: 'clamp(2.3rem, 6vw, 3.1rem)', fontWeight: 400 },
+    h2: { fontFamily: headingFont, fontSize: '1.4rem', fontWeight: 400 },
     button: { textTransform: 'none', fontWeight: 600 },
   },
   shape: { borderRadius: 8 },
   components: {
     MuiButton: { defaultProps: { disableElevation: true } },
     MuiPaper: { defaultProps: { elevation: 0 } },
+    MuiTab: {
+      styleOverrides: {
+        root: { fontFamily: headingFont, fontSize: '1.7rem', fontWeight: 400 },
+      },
+    },
   },
 })
 

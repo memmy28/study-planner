@@ -236,12 +236,7 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
               onDragEnd={finishDrag}
               id={`module-tab-${id}`}
               aria-controls={id === activeTab ? `module-tabpanel-${id}` : undefined}
-              sx={{
-                textTransform: 'none',
-                fontSize: 16,
-                fontWeight: 600,
-                opacity: id === drag?.id ? 0.5 : undefined,
-              }}
+              sx={{ opacity: id === drag?.id ? 0.5 : undefined }}
             />
           ))}
         </Tabs>

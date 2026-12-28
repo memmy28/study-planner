@@ -74,7 +74,9 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
           <NotebookIcon size={22} weight="fill" />
         </Box>
         <Typography
-          sx={{ flex: 1, fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: 'anywhere' }}
+          variant="h2"
+          component="span"
+          sx={{ flex: 1, fontSize: '1.15rem', lineHeight: 1.15, minWidth: 0, overflowWrap: 'anywhere' }}
         >
           {formatPossessive(displayName)} {studyCourse?.name ?? 'Workspace'}
         </Typography>
