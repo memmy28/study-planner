@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { Box, Button, List, ListItemButton, ListItemText, Paper } from '@mui/material'
 import { NoteIcon, PlusIcon } from '@phosphor-icons/react'
 import { formatNoteTitle } from '../../format.ts'
@@ -6,8 +6,7 @@ import type { NoteFile, NoteSection } from '../../types.ts'
 import DeleteDialog from '../DeleteDialog.tsx'
 import EmptyState from '../EmptyState.tsx'
 import DocumentList from './DocumentList.tsx'
-
-const NoteEditor = lazy(() => import('./NoteEditor.tsx'))
+import LazyNoteEditor from './LazyNoteEditor.tsx'
 
 const DOCUMENTS = 'dokumente'
 
@@ -113,15 +112,13 @@ export default function NotesPanel({
         )}
         {note && (
           <>
-            <Suspense>
-              <NoteEditor
-                key={note.id}
-                noteId={note.id}
-                onTitleChange={(title) => onTitleChange(note.id, title)}
-                onFileAdded={(file) => onFileAdded(note.id, file)}
-                onDelete={() => setConfirming(true)}
-              />
-            </Suspense>
+            <LazyNoteEditor
+              key={note.id}
+              noteId={note.id}
+              onTitleChange={(title) => onTitleChange(note.id, title)}
+              onFileAdded={(file) => onFileAdded(note.id, file)}
+              onDelete={() => setConfirming(true)}
+            />
             <DeleteDialog
               open={confirming}
               name={formatNoteTitle(note.title)}

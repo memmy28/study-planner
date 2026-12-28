@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import {
   Box,
@@ -15,9 +15,8 @@ import { getModuleColors } from '../color.ts'
 import { formatDate } from '../format.ts'
 import type { Task } from '../types.ts'
 import DeleteDialog from './DeleteDialog.tsx'
+import LazyNoteEditor from './notes/LazyNoteEditor.tsx'
 import TaskTitle from './TaskTitle.tsx'
-
-const NoteEditor = lazy(() => import('./notes/NoteEditor.tsx'))
 
 interface TaskItemProps {
   task: Task
@@ -141,12 +140,10 @@ export default function TaskItem({
             borderColor: 'divider',
           }}
         >
-          <Suspense>
-            <NoteEditor
-              noteId={task.detailsId}
-              onEmptyChange={(empty) => onDetailsChange(!empty)}
-            />
-          </Suspense>
+          <LazyNoteEditor
+            noteId={task.detailsId}
+            onEmptyChange={(empty) => onDetailsChange(!empty)}
+          />
         </Box>
       </Collapse>
       <DeleteDialog
