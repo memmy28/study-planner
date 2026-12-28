@@ -11,7 +11,7 @@ import { useUser } from '../auth/useAuth.ts'
 
 export default function SettingsPage() {
   const user = useUser()
-  const { mode, setMode } = useColorScheme() // the choice is remembered in this browser
+  const { mode, setMode } = useColorScheme()
 
   return (
     <>

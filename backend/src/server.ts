@@ -16,7 +16,6 @@ app.use((_req, res) => {
   res.status(404).json({ error: 'Not found' })
 })
 
-// Any error thrown in a route ends up here.
 app.use((err: Error & { status?: number }, _req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) return next(err)
   const status = err.status ?? 500
@@ -24,7 +23,6 @@ app.use((err: Error & { status?: number }, _req: Request, res: Response, next: N
   res.status(status).json({ error: status >= 500 ? 'Etwas ist schiefgelaufen.' : err.message })
 })
 
-// 127.0.0.1 means only this computer can reach the backend.
 app.listen(port, '127.0.0.1', (err) => {
   if (err) throw err
   console.log(`Backend running on http://localhost:${port}`)

@@ -23,7 +23,6 @@ import {
 } from '@phosphor-icons/react'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 
-// Add new pages here (and as a <Route> in App.jsx).
 const mainLinks = [
   { label: 'Übersicht', to: '/', icon: HouseIcon },
   { label: 'Module', to: '/module', icon: BooksIcon },

@@ -1,6 +1,5 @@
 import { createTheme } from '@mui/material/styles'
 
-// Tell TypeScript about our own "sidebar" color.
 declare module '@mui/material/styles' {
   interface Palette {
     sidebar: string
@@ -10,7 +9,6 @@ declare module '@mui/material/styles' {
   }
 }
 
-// Change colors, fonts and rounding for the whole app here.
 const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {

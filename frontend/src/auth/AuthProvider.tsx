@@ -6,7 +6,7 @@ import type { Session } from '../types.ts'
 import { AuthContext } from './useAuth.ts'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null) // null = still loading
+  const [session, setSession] = useState<Session | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {

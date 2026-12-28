@@ -2,7 +2,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import Database from 'better-sqlite3'
 
-// The whole database lives in this one file. It is created on first start.
 const dbPath =
   process.env.DB_PATH ?? path.join(import.meta.dirname, '..', 'data', 'study-planner.db')
 
@@ -21,7 +20,6 @@ db.exec(`
     created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 
-  -- One row per logged-in browser. Only a hash of the cookie value is stored.
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT    PRIMARY KEY,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

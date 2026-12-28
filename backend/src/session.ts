@@ -4,12 +4,12 @@ import db from './db.ts'
 import type { UserRow } from './types.ts'
 
 const COOKIE = 'session'
-const MAX_AGE = 30 * 24 * 60 * 60 * 1000 // 30 days
+const MAX_AGE = 30 * 24 * 60 * 60 * 1000
 
 const cookieOptions: CookieOptions = {
-  httpOnly: true, // JavaScript in the browser cannot read the cookie
+  httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production', // HTTPS only once the app is online
+  secure: process.env.NODE_ENV === 'production',
 }
 
 const hash = (token: string) => crypto.createHash('sha256').update(token).digest('hex')
@@ -31,7 +31,6 @@ export function endSession(req: Request, res: Response) {
   res.clearCookie(COOKIE, cookieOptions)
 }
 
-// Returns the logged-in user, or undefined.
 export function getSessionUser(req: Request): UserRow | undefined {
   const token = req.cookies[COOKIE]
   if (!token) return undefined
@@ -44,7 +43,6 @@ export function getSessionUser(req: Request): UserRow | undefined {
     .get(hash(token), Date.now())
 }
 
-// Put this in front of routes that need a login. They can then use req.user.
 export function requireUser(req: Request, res: Response, next: NextFunction) {
   const user = getSessionUser(req)
   if (!user) return res.status(401).json({ error: 'Bitte melde dich an.' })

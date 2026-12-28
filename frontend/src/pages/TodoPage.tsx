@@ -23,7 +23,7 @@ const emptyForm = { title: '', subject: '', dueDate: '' }
 const formatDate = (date: string) => new Date(`${date}T00:00`).toLocaleDateString('de-DE')
 
 export default function TodoPage() {
-  const [tasks, setTasks] = useState<Task[] | null>(null) // null = still loading
+  const [tasks, setTasks] = useState<Task[] | null>(null)
   const [form, setForm] = useState(emptyForm)
   const [error, setError] = useState('')
 
@@ -33,7 +33,6 @@ export default function TodoPage() {
       .catch((err) => setError(err.message))
   }, [])
 
-  // Run a change on the backend, then reload the list. Returns true if it worked.
   async function save(action: () => Promise<unknown>) {
     try {
       await action()

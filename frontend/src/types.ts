@@ -1,4 +1,3 @@
-// The shapes the backend sends (see backend/src/types.ts).
 export interface User {
   id: number
   email: string

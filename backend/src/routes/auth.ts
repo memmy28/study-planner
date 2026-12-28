@@ -16,13 +16,11 @@ const toUser = (row: UserRow): User => ({
   picture: row.picture,
 })
 
-// GET /api/auth/session: who is logged in? Also tells the login page the Google client ID.
 router.get('/session', (req, res) => {
   const user = getSessionUser(req)
   res.json({ user: user ? toUser(user) : null, googleClientId })
 })
 
-// POST /api/auth/google: log in with the token from the Google button
 router.post('/google', async (req, res) => {
   if (!googleClientId) {
     return res.status(503).json({ error: 'Die Google-Anmeldung ist noch nicht eingerichtet.' })
@@ -30,7 +28,6 @@ router.post('/google', async (req, res) => {
 
   let profile: TokenPayload | undefined
   try {
-    // Checks that Google really issued this token, and issued it for our app.
     const ticket = await google.verifyIdToken({
       idToken: req.body?.credential,
       audience: googleClientId,
@@ -42,7 +39,6 @@ router.post('/google', async (req, res) => {
     return res.status(401).json({ error: 'Die Anmeldung mit Google hat nicht geklappt.' })
   }
 
-  // Create the user on the first login, refresh their details on later ones.
   const name = profile.name ?? profile.email
   const user = db
     .prepare<[string, string, string, string, string | null], UserRow>(
@@ -55,13 +51,12 @@ router.post('/google', async (req, res) => {
          picture = excluded.picture
        RETURNING *`,
     )
-    .get(profile.sub, profile.email, name, profile.given_name ?? name, profile.picture ?? null)! // RETURNING always gives the row back
+    .get(profile.sub, profile.email, name, profile.given_name ?? name, profile.picture ?? null)!
 
   startSession(res, user.id)
   res.json({ user: toUser(user) })
 })
 
-// POST /api/auth/logout
 router.post('/logout', (req, res) => {
   endSession(req, res)
   res.status(204).end()

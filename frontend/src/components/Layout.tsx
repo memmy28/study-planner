@@ -16,9 +16,8 @@ const drawerSx = {
   },
 }
 
-// The frame around every page: sidebar on the left, page on the right.
 export default function Layout() {
-  const [open, setOpen] = useState(false) // only used on small screens
+  const [open, setOpen] = useState(false)
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>

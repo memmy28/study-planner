@@ -1,4 +1,3 @@
-// Rows as they are stored in the database (see db.ts).
 export interface UserRow {
   id: number
   google_id: string
@@ -19,7 +18,6 @@ export interface TaskRow {
   created_at: string
 }
 
-// The shapes that are sent to the frontend.
 export interface User {
   id: number
   email: string
