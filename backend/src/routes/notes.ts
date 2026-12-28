@@ -1,5 +1,5 @@
 import express, { Router } from 'express'
-import { createNoteFile, deleteNote, findNote, saveNote } from '../notes.ts'
+import { createNoteFile, deleteNote, deleteUnusedTaskFiles, findNote, saveNote } from '../notes.ts'
 import { getName } from '../validation.ts'
 
 const router = Router()
@@ -42,6 +42,11 @@ router.post('/:id/files', express.raw({ type: () => true, limit: '50mb' }), (req
     return res.status(400).json({ error: `„${name}“ ist leer.` })
   }
   res.status(201).json(createNoteFile(note.id, name, req.body))
+})
+
+router.delete('/:id/unused-files', (req, res) => {
+  deleteUnusedTaskFiles(req.user.id, Number(req.params.id))
+  res.status(204).end()
 })
 
 export default router

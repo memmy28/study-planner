@@ -23,4 +23,6 @@ export const deleteNote = (id: number) => request<null>(`/notes/${id}`, 'DELETE'
 export const uploadNoteFile = (noteId: number, file: File) =>
   upload<NoteFile>(`/notes/${noteId}/files?name=${encodeURIComponent(file.name)}`, file)
 export const deleteNoteFile = (id: number) => request<null>(`/files/${id}`, 'DELETE')
+export const deleteUnusedNoteFiles = (noteId: number) =>
+  request<null>(`/notes/${noteId}/unused-files`, 'DELETE')
 export const getFileUrl = (id: number) => `/api/files/${id}`

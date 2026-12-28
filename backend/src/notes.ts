@@ -122,6 +122,20 @@ export const findNoteFile = (userId: number, fileId: number) =>
     )
     .get(fileId, userId)
 
+// Only for task details: files of other notes stay listed as documents until they are deleted there.
+export const deleteUnusedTaskFiles = (userId: number, noteId: number) =>
+  db
+    .prepare(
+      `DELETE FROM note_file
+       WHERE note_id IN (SELECT id FROM note WHERE id = @noteId AND task_id IS NOT NULL)
+         AND id NOT IN (
+           SELECT json_tree.value FROM note, json_tree(note.content)
+           WHERE json_tree.key = 'fileId' AND json_tree.type = 'integer'
+         )
+         AND note_id IN (${OWN_NOTE_IDS.replace('?', '@userId')})`,
+    )
+    .run({ userId, noteId })
+
 function removeFromContent(node: ContentNode, fileId: number): ContentNode[] {
   if (node.type === 'fileLink' && node.attrs?.fileId === fileId) return []
   if (node.type === 'filePreview' && node.attrs?.fileId === fileId) return [{ type: 'paragraph' }]

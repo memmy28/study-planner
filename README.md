@@ -64,7 +64,7 @@ It is not committed to git. Delete the file to start with an empty database.
 
 Tables: `study_courses`, `semester` (each belongs to one study course), `users` (with their active study course), `user_study_courses` (which study courses a user has), `module`, `module_semester` (which semesters a module runs in), `professor`, `lecture`, `grade` (one attempt at a module), `grading_part`, `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course, and optionally to a module), `note_section` (the note areas of a module), `note`, `note_file` (uploaded images and documents, stored inside the database).
 
-The text of a note is stored as JSON in the format of the Tiptap editor. Lists such as the notes of a section are not stored as arrays: each note stores the ID of its section, and the API builds the array.
+The text of a note is stored as JSON in the format of the Tiptap editor. Lists such as the notes of a section are not stored as arrays: each note stores the ID of its section, and the API builds the array. The details of a task are also stored as a note, which has the ID of the task instead of a section.
 
 ## API
 
@@ -99,6 +99,7 @@ All `/api/user`, `/api/tasks`, `/api/modules`, `/api/note-sections`, `/api/notes
 | PATCH | `/api/notes/:id` | Change a note (`title`, `content`) |
 | DELETE | `/api/notes/:id` | Delete a note with its files |
 | POST | `/api/notes/:id/files?name=…` | Upload a file (the request body, at most 50 MB) |
+| DELETE | `/api/notes/:id/unused-files` | Delete files that were removed from the details of a task |
 | GET | `/api/files/:id` | Open a file |
 | DELETE | `/api/files/:id` | Delete a file and remove it from the notes |
 | PATCH | `/api/grading-parts/:id` | Tick off a grading part (`done`) |

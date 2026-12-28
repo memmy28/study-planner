@@ -7,7 +7,7 @@ import StarterKit from '@tiptap/starter-kit'
 import { Alert, Box, Button, IconButton, InputBase, Typography } from '@mui/material'
 import { TrashIcon } from '@phosphor-icons/react'
 import { uploadNoteFile, type NoteChanges } from '../../api/notes.ts'
-import { hasDraft, keepDraft, loadNote, saveDraft } from '../../noteDrafts.ts'
+import { hasDraft, keepDraft, loadNote, removeUnusedFiles, saveDraft } from '../../noteDrafts.ts'
 import type { Note, NoteFile } from '../../types.ts'
 import EditorToolbar from './EditorToolbar.tsx'
 import { editorSx } from './editorStyles.ts'
@@ -112,6 +112,13 @@ function LoadedNoteEditor({
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const { status, save, change } = useAutosave(note.id)
+  const isTaskDetails = !onTitleChange
+
+  // Files are only removed on closing, so that undo can still bring them back while editing.
+  useEffect(() => {
+    if (!isTaskDetails) return
+    return () => removeUnusedFiles(note.id)
+  }, [isTaskDetails, note.id])
 
   const editor = useEditor({
     extensions,

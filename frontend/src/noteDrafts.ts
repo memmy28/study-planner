@@ -1,4 +1,4 @@
-import { getNote, updateNote, type NoteChanges } from './api/notes.ts'
+import { deleteUnusedNoteFiles, getNote, updateNote, type NoteChanges } from './api/notes.ts'
 
 // Drafts stay in memory until the backend has confirmed them, so nothing is lost when saving fails.
 const drafts = new Map<number, NoteChanges>()
@@ -22,6 +22,13 @@ export function saveDraft(noteId: number) {
   })
   pendingSaves = save.catch(() => undefined)
   return save
+}
+
+// An unsaved draft can refer to files that the saved note does not know about yet.
+export function removeUnusedFiles(noteId: number) {
+  pendingSaves = pendingSaves
+    .then(() => (drafts.has(noteId) ? null : deleteUnusedNoteFiles(noteId)))
+    .catch(() => undefined)
 }
 
 export async function loadNote(noteId: number) {
