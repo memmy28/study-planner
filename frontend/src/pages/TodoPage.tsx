@@ -19,12 +19,12 @@ export default function TodoPage() {
       )}
 
       <Box sx={{ my: 3 }}>
-        <TaskForm moduleId={null} onSubmit={addTask} />
+        <TaskForm onSubmit={addTask} />
       </Box>
 
       {tasks?.length === 0 && (
         <EmptyState icon={CheckSquareIcon}>
-          Gerade steht nichts an. Füge oben eine Aufgabe hinzu.
+          Gerade steht nichts an. Füge oben ein ToDo hinzu.
         </EmptyState>
       )}
       {tasks && tasks.length > 0 && (

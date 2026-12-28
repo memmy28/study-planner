@@ -53,6 +53,8 @@ export interface TaskRow {
   module_id: number | null
   module_name: string | null
   module_color: string | null
+  details_id: number
+  has_details: number
 }
 
 export interface NoteSectionRow {
@@ -64,7 +66,8 @@ export interface NoteSectionRow {
 
 export interface NoteRow {
   id: number
-  section_id: number
+  section_id: number | null
+  task_id: number | null
   title: string
   content: string | null
 }
@@ -143,6 +146,8 @@ export interface Task {
   important: boolean
   done: boolean
   module: { id: number; name: string; color: string } | null
+  detailsId: number
+  hasDetails: boolean
 }
 
 declare global {

@@ -36,7 +36,12 @@ interface NoteEditorProps {
   onDelete: () => void
 }
 
-export default function NoteEditor({ noteId, ...props }: NoteEditorProps) {
+interface DetailsEditorProps {
+  noteId: number
+  onEmptyChange: (empty: boolean) => void
+}
+
+export default function NoteEditor({ noteId, ...props }: NoteEditorProps | DetailsEditorProps) {
   const [note, setNote] = useState<Note | null>(null)
   const [error, setError] = useState('')
 
@@ -85,9 +90,17 @@ function useAutosave(noteId: number) {
   return { status, save, change }
 }
 
-type LoadedNoteEditorProps = Omit<NoteEditorProps, 'noteId'> & { note: Note }
+type LoadedNoteEditorProps = Partial<Omit<NoteEditorProps & DetailsEditorProps, 'noteId'>> & {
+  note: Note
+}
 
-function LoadedNoteEditor({ note, onTitleChange, onFileAdded, onDelete }: LoadedNoteEditorProps) {
+function LoadedNoteEditor({
+  note,
+  onTitleChange,
+  onFileAdded,
+  onDelete,
+  onEmptyChange,
+}: LoadedNoteEditorProps) {
   const [title, setTitle] = useState(note.title)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
@@ -96,9 +109,16 @@ function LoadedNoteEditor({ note, onTitleChange, onFileAdded, onDelete }: Loaded
   const editor = useEditor({
     extensions,
     content: note.content,
-    onUpdate: ({ editor: current }) => change({ content: current.getJSON() }),
+    onUpdate: ({ editor: current }) => {
+      change({ content: current.getJSON() })
+      onEmptyChange?.(current.isEmpty)
+    },
     editorProps: {
-      attributes: { 'aria-label': 'Inhalt der Notiz', role: 'textbox', 'aria-multiline': 'true' },
+      attributes: {
+        'aria-label': onTitleChange ? 'Inhalt der Notiz' : 'Details',
+        role: 'textbox',
+        'aria-multiline': 'true',
+      },
       handlePaste: (_view, event) => {
         const files = [...(event.clipboardData?.files ?? [])]
         // Office apps add a picture of copied text, but there the text itself is wanted.
@@ -128,7 +148,7 @@ function LoadedNoteEditor({ note, onTitleChange, onFileAdded, onDelete }: Loaded
         }
         const noteFile = await uploadNoteFile(note.id, file)
         uploaded.push(noteFile)
-        onFileAdded(noteFile)
+        onFileAdded?.(noteFile)
       }
     } catch (err) {
       setError((err as Error).message)
@@ -149,27 +169,31 @@ function LoadedNoteEditor({ note, onTitleChange, onFileAdded, onDelete }: Loaded
 
   function changeTitle(value: string) {
     setTitle(value)
-    onTitleChange(value)
+    onTitleChange?.(value)
     change({ title: value })
   }
 
   return (
     <NoteUploadContext value={uploadFiles}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: { xs: 2, sm: 3 }, pt: 2, pb: 1 }}>
-        <InputBase
-          value={title}
-          onChange={(event) => changeTitle(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter') return
-            event.preventDefault()
-            editor.commands.setTextSelection(0)
-            editor.view.focus()
-          }}
-          placeholder="Neue Notiz"
-          autoFocus={!note.title && !note.content}
-          inputProps={{ 'aria-label': 'Titel der Notiz' }}
-          sx={{ flex: 1, fontSize: 22, fontWeight: 700 }}
-        />
+        {onTitleChange ? (
+          <InputBase
+            value={title}
+            onChange={(event) => changeTitle(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return
+              event.preventDefault()
+              editor.commands.setTextSelection(0)
+              editor.view.focus()
+            }}
+            placeholder="Neue Notiz"
+            autoFocus={!note.title && !note.content}
+            inputProps={{ 'aria-label': 'Titel der Notiz' }}
+            sx={{ flex: 1, fontSize: 22, fontWeight: 700 }}
+          />
+        ) : (
+          <Typography sx={{ flex: 1, fontWeight: 600 }}>Details</Typography>
+        )}
         <Typography
           variant="body2"
           role="status"
@@ -179,9 +203,11 @@ function LoadedNoteEditor({ note, onTitleChange, onFileAdded, onDelete }: Loaded
           {!uploading && status === 'saving' && 'Speichert …'}
           {!uploading && status === 'saved' && 'Gespeichert'}
         </Typography>
-        <IconButton aria-label="Notiz löschen" onClick={onDelete}>
-          <TrashIcon size={20} />
-        </IconButton>
+        {onDelete && (
+          <IconButton aria-label="Notiz löschen" onClick={onDelete}>
+            <TrashIcon size={20} />
+          </IconButton>
+        )}
       </Box>
       <EditorToolbar editor={editor} onInsertFiles={insertFiles} />
       {status === 'failed' && (

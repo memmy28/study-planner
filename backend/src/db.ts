@@ -24,6 +24,16 @@ const CREATE_GRADING_PART = `
   );
 `
 
+// A note belongs either to a section or, as its details, to a task.
+const NOTE_COLUMNS = `
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    section_id INTEGER REFERENCES note_section(id) ON DELETE CASCADE,
+    task_id    INTEGER UNIQUE REFERENCES tasks(id) ON DELETE CASCADE,
+    title      TEXT    NOT NULL DEFAULT '',
+    content    TEXT,
+    CHECK ((section_id IS NULL) <> (task_id IS NULL))
+`
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS study_courses (
     id   INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -108,12 +118,7 @@ db.exec(`
     position  INTEGER NOT NULL DEFAULT 0
   );
 
-  CREATE TABLE IF NOT EXISTS note (
-    id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    section_id INTEGER NOT NULL REFERENCES note_section(id) ON DELETE CASCADE,
-    title      TEXT    NOT NULL DEFAULT '',
-    content    TEXT
-  );
+  CREATE TABLE IF NOT EXISTS note (${NOTE_COLUMNS});
 
   CREATE TABLE IF NOT EXISTS note_file (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -213,6 +218,22 @@ if (hasColumn('grade', 'lecture_id')) {
         FROM grade LEFT JOIN lecture ON lecture.id = grade.lecture_id;
       DROP TABLE grade;
       ALTER TABLE new_grade RENAME TO grade;
+    `)
+  })()
+  db.pragma('foreign_keys = ON')
+}
+
+if (!hasColumn('note', 'task_id')) {
+  // Without this, dropping the old table would also delete all note files.
+  db.pragma('foreign_keys = OFF')
+  db.transaction(() => {
+    db.exec(`
+      CREATE TABLE new_note (${NOTE_COLUMNS});
+      INSERT INTO new_note (id, section_id, title, content)
+        SELECT id, section_id, title, content FROM note;
+      DROP TABLE note;
+      ALTER TABLE new_note RENAME TO note;
+      INSERT INTO note (task_id) SELECT id FROM tasks;
     `)
   })()
   db.pragma('foreign_keys = ON')

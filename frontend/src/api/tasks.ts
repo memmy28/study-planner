@@ -1,7 +1,7 @@
 import { request } from './client.ts'
 import type { Task } from '../types.ts'
 
-export type NewTask = Omit<Task, 'id' | 'done' | 'module'> & { moduleId: number | null }
+export type NewTask = Pick<Task, 'title' | 'dueDate' | 'important'> & { moduleId: number | null }
 
 export const getTasks = (moduleId: number | null) =>
   request<Task[]>(moduleId === null ? '/tasks' : `/tasks?moduleId=${moduleId}`)

@@ -16,11 +16,28 @@ const toTask = (row: TaskRow): Task => ({
     row.module_id === null
       ? null
       : { id: row.module_id, name: row.module_name!, color: row.module_color! },
+  detailsId: row.details_id,
+  hasDetails: row.has_details === 1,
 })
 
 const SELECT_TASKS = `
-  SELECT tasks.*, module.name AS module_name, module.color AS module_color
-  FROM tasks LEFT JOIN module ON module.id = tasks.module_id`
+  SELECT tasks.*, module.name AS module_name, module.color AS module_color,
+    note.id AS details_id,
+    COALESCE(note.content LIKE '%"text":%' OR note.content LIKE '%"fileId":%', 0) AS has_details
+  FROM tasks
+  JOIN note ON note.task_id = tasks.id
+  LEFT JOIN module ON module.id = tasks.module_id`
+
+const insertTask = db.transaction((values: (string | number | null)[]) => {
+  const { lastInsertRowid } = db
+    .prepare(
+      `INSERT INTO tasks (user_id, study_course_id, module_id, title, subject, due_date, important)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(...values)
+  db.prepare('INSERT INTO note (task_id) VALUES (?)').run(lastInsertRowid)
+  return lastInsertRowid
+})
 
 // Every query also checks user_id, so users only ever reach their own tasks.
 const findTask = (id: number | bigint | string, userId: number) =>
@@ -75,21 +92,16 @@ router.post('/', (req, res) => {
     return res.status(409).json({ error: 'Füge zuerst deinen Studiengang hinzu.' })
   }
 
-  const { lastInsertRowid } = db
-    .prepare(
-      `INSERT INTO tasks (user_id, study_course_id, module_id, title, subject, due_date, important)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
-      req.user.id,
-      studyCourseId,
-      moduleId,
-      title.trim(),
-      subject.trim(),
-      dueDate,
-      important ? 1 : 0,
-    )
-  res.status(201).json(toTask(findTask(lastInsertRowid, req.user.id)!))
+  const taskId = insertTask([
+    req.user.id,
+    studyCourseId,
+    moduleId,
+    title.trim(),
+    subject.trim(),
+    dueDate,
+    important ? 1 : 0,
+  ])
+  res.status(201).json(toTask(findTask(taskId, req.user.id)!))
 })
 
 router.patch('/:id', (req, res) => {

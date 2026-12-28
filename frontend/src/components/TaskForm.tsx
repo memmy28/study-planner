@@ -1,26 +1,36 @@
 import { useState, type SubmitEvent } from 'react'
-import { Button, Checkbox, FormControlLabel, Stack } from '@mui/material'
-import { PlusIcon } from '@phosphor-icons/react'
+import { Button, IconButton, Stack, Tooltip } from '@mui/material'
+import { PlusIcon, StarIcon } from '@phosphor-icons/react'
 import type { NewTask } from '../api/tasks.ts'
 import FormField from './FormField.tsx'
+import ModuleSelect from './ModuleSelect.tsx'
 
-const emptyForm = { title: '', subject: '', dueDate: '', important: false }
-
-interface TaskFormProps {
+interface TaskFormState {
+  title: string
   moduleId: number | null
-  autoFocus?: boolean
-  onSubmit: (task: NewTask) => Promise<boolean>
-  onCancel?: () => void
+  dueDate: string
+  important: boolean
 }
 
-export default function TaskForm({ moduleId, autoFocus, onSubmit, onCancel }: TaskFormProps) {
+const emptyForm: TaskFormState = { title: '', moduleId: null, dueDate: '', important: false }
+
+interface TaskFormProps {
+  moduleId?: number
+  onSubmit: (task: NewTask) => Promise<boolean>
+}
+
+export default function TaskForm({ moduleId, onSubmit }: TaskFormProps) {
   const [form, setForm] = useState(emptyForm)
 
-  const update = (changes: Partial<typeof form>) => setForm({ ...form, ...changes })
+  const update = (changes: Partial<TaskFormState>) => setForm({ ...form, ...changes })
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
-    const saved = await onSubmit({ ...form, dueDate: form.dueDate || null, moduleId })
+    const saved = await onSubmit({
+      ...form,
+      dueDate: form.dueDate || null,
+      moduleId: moduleId ?? form.moduleId,
+    })
     if (saved) setForm(emptyForm)
   }
 
@@ -34,18 +44,16 @@ export default function TaskForm({ moduleId, autoFocus, onSubmit, onCancel }: Ta
       sx={{ flexWrap: { sm: 'wrap' } }}
     >
       <FormField
-        label="Neue Aufgabe"
+        label="Neues ToDo"
         value={form.title}
         onChange={(title) => update({ title })}
         required
-        autoFocus={autoFocus}
         sx={{ flex: { sm: '2 1 220px' } }}
       />
-      {moduleId === null && (
-        <FormField
-          label="Fach"
-          value={form.subject}
-          onChange={(subject) => update({ subject })}
+      {moduleId === undefined && (
+        <ModuleSelect
+          value={form.moduleId}
+          onChange={(selectedId) => update({ moduleId: selectedId })}
           sx={{ flex: { sm: '1 1 140px' } }}
         />
       )}
@@ -56,21 +64,19 @@ export default function TaskForm({ moduleId, autoFocus, onSubmit, onCancel }: Ta
         onChange={(dueDate) => update({ dueDate })}
         sx={{ width: { sm: 170 } }}
       />
-      <FormControlLabel
-        label="Wichtig"
-        control={
-          <Checkbox
-            size="small"
-            checked={form.important}
-            onChange={(event) => update({ important: event.target.checked })}
-          />
-        }
-        sx={{ mr: 0 }}
-      />
+      <Tooltip title="Als wichtig markieren">
+        <IconButton
+          aria-pressed={form.important}
+          color={form.important ? 'primary' : 'default'}
+          onClick={() => update({ important: !form.important })}
+          sx={{ alignSelf: 'center' }}
+        >
+          <StarIcon size={20} weight={form.important ? 'fill' : 'regular'} />
+        </IconButton>
+      </Tooltip>
       <Button type="submit" variant="contained" startIcon={<PlusIcon />}>
         Hinzufügen
       </Button>
-      {onCancel && <Button onClick={onCancel}>Fertig</Button>}
     </Stack>
   )
 }

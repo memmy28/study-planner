@@ -93,6 +93,8 @@ export interface Task {
   important: boolean
   done: boolean
   module: Pick<Module, 'id' | 'name' | 'color'> | null
+  detailsId: number // id of the note that holds the details
+  hasDetails: boolean
 }
 
 export interface NoteFile {

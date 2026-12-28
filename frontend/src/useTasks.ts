@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createTask, deleteTask, getTasks, updateTask, type NewTask } from './api/tasks.ts'
+import { discardDraft, waitForSaves } from './noteDrafts.ts'
 import type { Task } from './types.ts'
 
 export function useTasks(moduleId: number | null) {
@@ -7,7 +8,8 @@ export function useTasks(moduleId: number | null) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    getTasks(moduleId)
+    waitForSaves()
+      .then(() => getTasks(moduleId))
       .then(setTasks)
       .catch((err: Error) => setError(err.message))
   }, [moduleId])
@@ -29,6 +31,10 @@ export function useTasks(moduleId: number | null) {
     error,
     addTask: (task: NewTask) => save(() => createTask(task)),
     toggleTask: ({ id, done }: Task) => save(() => updateTask(id, { done: !done })),
-    removeTask: ({ id }: Task) => save(() => deleteTask(id)),
+    removeTask: ({ id, detailsId }: Task) =>
+      save(async () => {
+        await deleteTask(id)
+        discardDraft(detailsId)
+      }),
   }
 }

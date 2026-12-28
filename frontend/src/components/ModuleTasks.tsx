@@ -1,13 +1,10 @@
-import { useState } from 'react'
-import { Alert, Box, Button, Typography } from '@mui/material'
-import { PlusIcon } from '@phosphor-icons/react'
+import { Alert, Box, Typography } from '@mui/material'
 import { useTasks } from '../useTasks.ts'
 import TaskForm from './TaskForm.tsx'
 import TaskList from './TaskList.tsx'
 
 export default function ModuleTasks({ moduleId }: { moduleId: number }) {
   const { tasks, error, addTask, toggleTask, removeTask } = useTasks(moduleId)
-  const [adding, setAdding] = useState(false)
 
   return (
     <>
@@ -16,6 +13,9 @@ export default function ModuleTasks({ moduleId }: { moduleId: number }) {
           {error}
         </Alert>
       )}
+      <Box sx={{ mb: 3 }}>
+        <TaskForm moduleId={moduleId} onSubmit={addTask} />
+      </Box>
       {tasks?.length === 0 && (
         <Typography sx={{ color: 'text.secondary' }}>
           Für dieses Modul steht gerade nichts an.
@@ -24,20 +24,6 @@ export default function ModuleTasks({ moduleId }: { moduleId: number }) {
       {tasks && tasks.length > 0 && (
         <TaskList tasks={tasks} onToggle={toggleTask} onDelete={removeTask} />
       )}
-      <Box sx={{ mt: 2 }}>
-        {adding ? (
-          <TaskForm
-            moduleId={moduleId}
-            autoFocus
-            onSubmit={addTask}
-            onCancel={() => setAdding(false)}
-          />
-        ) : (
-          <Button variant="outlined" startIcon={<PlusIcon />} onClick={() => setAdding(true)}>
-            Neues ToDo hinzufügen
-          </Button>
-        )}
-      </Box>
     </>
   )
 }

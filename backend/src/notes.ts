@@ -12,7 +12,12 @@ const OWN_SECTION_IDS = `
   SELECT note_section.id FROM note_section
   JOIN module ON module.id = module_id
   WHERE user_id = ?`
-const OWN_NOTE_IDS = `SELECT id FROM note WHERE section_id IN (${OWN_SECTION_IDS})`
+const OWN_NOTE_IDS = `
+  SELECT note.id FROM note
+  LEFT JOIN note_section ON note_section.id = note.section_id
+  LEFT JOIN module ON module.id = note_section.module_id
+  LEFT JOIN tasks ON tasks.id = note.task_id
+  WHERE COALESCE(module.user_id, tasks.user_id) = ?`
 
 const toNoteFile = ({ id, name, size }: Omit<NoteFileRow, 'data'>) => ({
   id,
@@ -99,8 +104,9 @@ export const saveNote = (noteId: number, title: string, content: object | null) 
     .run(title, content && JSON.stringify(content), noteId)
 
 export const deleteNote = (userId: number, noteId: number) =>
-  db.prepare(`DELETE FROM note WHERE id = ? AND id IN (${OWN_NOTE_IDS})`).run(noteId, userId)
-    .changes > 0
+  db
+    .prepare(`DELETE FROM note WHERE id = ? AND task_id IS NULL AND id IN (${OWN_NOTE_IDS})`)
+    .run(noteId, userId).changes > 0
 
 export function createNoteFile(noteId: number, name: string, data: Buffer) {
   const { lastInsertRowid } = db
