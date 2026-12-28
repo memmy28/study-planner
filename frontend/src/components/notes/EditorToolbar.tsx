@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useEditorState, type Editor } from '@tiptap/react'
 import { Box, Divider, IconButton, Menu, MenuItem, Select, Tooltip } from '@mui/material'
 import {
@@ -15,7 +15,9 @@ import {
   TextStrikethroughIcon,
   TextUnderlineIcon,
 } from '@phosphor-icons/react'
+import DrawingInsertButton from './DrawingInsertButton.tsx'
 import FileInsertButtons from './FileInsertButtons.tsx'
+import ToolButton from './ToolButton.tsx'
 
 const HEADING_LEVELS = [1, 2, 3] as const
 
@@ -32,35 +34,7 @@ interface EditorToolbarProps {
   onInsertFiles: (files: File[]) => void
 }
 
-interface ToolButtonProps {
-  label: string
-  active?: boolean
-  disabled?: boolean
-  children: ReactNode
-  onClick: () => void
-}
-
-function ToolButton({ label, active, disabled, children, onClick }: ToolButtonProps) {
-  return (
-    <Tooltip title={label}>
-      <span>
-        <IconButton
-          size="small"
-          aria-label={label}
-          aria-pressed={active}
-          disabled={disabled}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={onClick}
-          sx={active ? { color: 'primary.main', bgcolor: 'action.selected' } : undefined}
-        >
-          {children}
-        </IconButton>
-      </span>
-    </Tooltip>
-  )
-}
-
-const ToolDivider = () => <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
+const ToolDivider = () => <Divider orientation="vertical" flexItem sx={{ mx: 0.25 }} />
 
 export default function EditorToolbar({ editor, onInsertFiles }: EditorToolbarProps) {
   const [highlightAnchor, setHighlightAnchor] = useState<HTMLElement | null>(null)
@@ -108,8 +82,8 @@ export default function EditorToolbar({ editor, onInsertFiles }: EditorToolbarPr
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
-        gap: 0.25,
-        px: { xs: 1, sm: 2 },
+        gap: 0.125,
+        px: 1,
         py: 0.75,
         bgcolor: 'background.paper',
         borderBottom: 1,
@@ -124,7 +98,7 @@ export default function EditorToolbar({ editor, onInsertFiles }: EditorToolbarPr
         onChange={(event) => setHeading(Number(event.target.value))}
         inputProps={{ 'aria-label': 'Textart' }}
         MenuProps={{ disableRestoreFocus: true }}
-        sx={{ minWidth: 118, px: 1, fontSize: 14 }}
+        sx={{ minWidth: 108, px: 1, fontSize: 14 }}
       >
         <MenuItem value={0}>Text</MenuItem>
         {HEADING_LEVELS.map((level) => (
@@ -220,6 +194,7 @@ export default function EditorToolbar({ editor, onInsertFiles }: EditorToolbarPr
       </ToolButton>
       <ToolDivider />
       <FileInsertButtons onSelect={onInsertFiles} />
+      <DrawingInsertButton editor={editor} />
       <ToolDivider />
       <ToolButton
         label="Rückgängig"

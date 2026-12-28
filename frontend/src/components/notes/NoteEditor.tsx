@@ -9,6 +9,8 @@ import { TrashIcon } from '@phosphor-icons/react'
 import { uploadNoteFile, type NoteChanges } from '../../api/notes.ts'
 import { hasDraft, keepDraft, loadNote, removeUnusedFiles, saveDraft } from '../../noteDrafts.ts'
 import type { Note, NoteFile } from '../../types.ts'
+import DrawingInsertButton from './DrawingInsertButton.tsx'
+import { Drawing } from './drawingNode.ts'
 import EditorToolbar from './EditorToolbar.tsx'
 import { editorSx } from './editorStyles.ts'
 import FileInsertButtons from './FileInsertButtons.tsx'
@@ -28,6 +30,7 @@ const extensions = [
   TaskItem.configure({ nested: true }),
   Placeholder.configure({ placeholder: 'Füge Details hinzu …' }),
   ...fileNodes,
+  Drawing,
 ]
 
 const noteSx = { ...editorSx, minWidth: 0 }
@@ -251,6 +254,7 @@ function LoadedNoteEditor({
               {uploading && 'Wird hochgeladen …'}
             </Typography>
             <FileInsertButtons onSelect={insertFiles} />
+            <DrawingInsertButton editor={editor} />
           </Box>
         )}
       </Box>

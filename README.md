@@ -83,7 +83,7 @@ It is not committed to git. Delete the file to start with an empty database.
 
 Tables: `study_courses`, `semester` (each belongs to one study course), `users` (with their active study course), `user_study_courses` (which study courses a user has), `module`, `module_semester` (which semesters a module runs in), `professor`, `lecture`, `grade` (one attempt at a module), `grading_part`, `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course, and optionally to a module), `note_section` (the note areas of a module), `note`, `note_file` (uploaded images and documents, stored inside the database).
 
-The text of a note is stored as JSON in the format of the Tiptap editor. Lists such as the notes of a section are not stored as arrays: each note stores the ID of its section, and the API builds the array. The details of a task are also stored as a note, which has the ID of the task instead of a section.
+The text of a note is stored as JSON in the format of the Tiptap editor. Drawings are part of that JSON: each line is stored with its color, size and points. A note can have at most 5 MB, not counting its files. Lists such as the notes of a section are not stored as arrays: each note stores the ID of its section, and the API builds the array. The details of a task are also stored as a note, which has the ID of the task instead of a section.
 
 ## API
 
