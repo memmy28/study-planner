@@ -22,38 +22,24 @@ export default function SemesterSection({
 }: SemesterSectionProps) {
   const [confirming, setConfirming] = useState(false)
   return (
-    <Box sx={{ mt: 3 }}>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        <Button
-          component={Link}
-          to={`/semester/${semester.id}/modul/neu`}
-          variant="outlined"
-          startIcon={<PlusIcon />}
-        >
-          Neues Modul hinzufügen
-        </Button>
-        {getSemesterPhase(semester) === 'current' && (
-          <>
-            <Button
-              component={Link}
-              to={`/semester/${semester.id}`}
-              variant="outlined"
-              startIcon={<PencilSimpleIcon />}
-            >
-              Semester bearbeiten
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<TrashIcon />}
-              onClick={() => setConfirming(true)}
-            >
-              Semester löschen
-            </Button>
-          </>
-        )}
-      </Box>
+    <Box sx={{ mt: 3, flex: 1, display: 'flex', flexDirection: 'column' }}>
+      {getSemesterPhase(semester) === 'current' && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
+          <Button
+            component={Link}
+            to={`/semester/${semester.id}`}
+            variant="outlined"
+            startIcon={<PencilSimpleIcon />}
+          >
+            Semester bearbeiten
+          </Button>
+          <Button variant="outlined" startIcon={<TrashIcon />} onClick={() => setConfirming(true)}>
+            Semester löschen
+          </Button>
+        </Box>
+      )}
 
-      <Stack spacing={2} sx={{ mt: 2 }}>
+      <Stack spacing={2} sx={{ mb: 3 }}>
         {modules.length === 0 && (
           <Typography sx={{ color: 'text.secondary' }}>
             Noch keine Module für das {formatSemester(semester)} vorhanden.
@@ -63,6 +49,16 @@ export default function SemesterSection({
           <ModuleCard key={module.id} module={module} onDelete={() => onDeleteModule(module.id)} />
         ))}
       </Stack>
+
+      <Button
+        component={Link}
+        to={`/semester/${semester.id}/modul/neu`}
+        variant="contained"
+        startIcon={<PlusIcon />}
+        sx={{ mt: 'auto', alignSelf: 'flex-end' }}
+      >
+        Neues Modul hinzufügen
+      </Button>
 
       <SemesterDeleteDialog
         open={confirming}

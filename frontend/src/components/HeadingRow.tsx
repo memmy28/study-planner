@@ -5,7 +5,7 @@ interface HeadingRowProps {
   variant: 'h1' | 'h2'
   title: string
   badge?: ReactNode
-  children: ReactNode
+  children?: ReactNode
 }
 
 export default function HeadingRow({ variant, title, badge, children }: HeadingRowProps) {

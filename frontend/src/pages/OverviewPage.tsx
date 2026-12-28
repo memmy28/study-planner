@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Alert, Box, Tab, Tabs, Typography } from '@mui/material'
+import { Alert, Box, Tab, Tabs } from '@mui/material'
 import { CalendarBlankIcon } from '@phosphor-icons/react'
 import { setGradingPartDone } from '../api/gradingParts.ts'
 import { getModules } from '../api/modules.ts'
@@ -9,10 +9,11 @@ import EmptyState from '../components/EmptyState.tsx'
 import GradingPartCalendar from '../components/GradingPartCalendar.tsx'
 import GradingPartList from '../components/GradingPartList.tsx'
 import ModuleTable from '../components/ModuleTable.tsx'
+import SemesterHeading from '../components/SemesterHeading.tsx'
 import Timetable from '../components/Timetable.tsx'
-import { formatSemester, getSemesterPhase } from '../format.ts'
 import { getGradingParts, type GradingPartEntry } from '../gradingParts.ts'
 import type { Module } from '../types.ts'
+import { useSelectedSemester } from '../useSelectedSemester.ts'
 
 const TAB_LABELS = {
   stundenplan: 'Stundenplan',
@@ -29,6 +30,7 @@ export default function OverviewPage() {
   const { studyCourse } = useUser()
   const [allModules, setAllModules] = useState<Module[] | null>(null)
   const [error, setError] = useState('')
+  const semester = useSelectedSemester()
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
   const tab = isTabName(tabParam) ? tabParam : 'stundenplan'
@@ -41,16 +43,12 @@ export default function OverviewPage() {
 
   if (!studyCourse) return null
 
-  // Semesters are sorted: the current one first, then the upcoming ones.
-  const semester = studyCourse.semesters.find((item) => getSemesterPhase(item) !== 'past')
-
   if (!semester) {
     return (
       <>
-        <Typography variant="h1">Übersicht</Typography>
+        <SemesterHeading title="Übersicht" />
         <EmptyState icon={CalendarBlankIcon}>
-          Kein aktuelles oder kommendes Semester vorhanden. Unter „Mein Studium“ kannst du eins
-          hinzufügen.
+          Noch kein Semester vorhanden. Unter „Mein Studium“ kannst du eins hinzufügen.
         </EmptyState>
       </>
     )
@@ -72,9 +70,7 @@ export default function OverviewPage() {
 
   return (
     <>
-      <Typography variant="h1" sx={{ overflowWrap: 'anywhere' }}>
-        Übersicht: {formatSemester(semester)}
-      </Typography>
+      <SemesterHeading title="Übersicht" semester={semester} />
 
       {error && (
         <Alert severity="error" sx={{ mt: 3 }}>
@@ -84,7 +80,15 @@ export default function OverviewPage() {
 
       <Tabs
         value={tab}
-        onChange={(_event, value: TabName) => setSearchParams({ tab: value }, { replace: true })}
+        onChange={(_event, value: TabName) =>
+          setSearchParams(
+            (params) => {
+              params.set('tab', value)
+              return params
+            },
+            { replace: true },
+          )
+        }
         variant="scrollable"
         aria-label="Bereiche der Übersicht"
         sx={{ mt: 3, mb: 3, borderBottom: 1, borderColor: 'divider' }}
