@@ -102,7 +102,8 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
                 sx={{
                   width: 36,
                   height: 36,
-                  fontSize: 16,
+                  typography: 'h2',
+                  lineHeight: 1,
                   ...(active && { bgcolor: 'primary.main', color: 'primary.contrastText' }),
                 }}
               >
