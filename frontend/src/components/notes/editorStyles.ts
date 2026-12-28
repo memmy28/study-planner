@@ -1,0 +1,55 @@
+import type { SxProps, Theme } from '@mui/material/styles'
+
+const codeFont = 'ui-monospace, SFMono-Regular, Consolas, monospace'
+
+export const editorSx = {
+  flex: 1,
+  display: 'flex',
+  flexDirection: 'column',
+  '& > div': { flex: 1, display: 'flex', flexDirection: 'column' },
+  '& .ProseMirror': {
+    flex: 1,
+    px: { xs: 2, sm: 3 },
+    py: 2,
+    outline: 'none',
+    lineHeight: 1.6,
+    overflowWrap: 'anywhere',
+  },
+  '& p': { my: 0.5 },
+  '& h1, & h2, & h3': { mt: 2, mb: 0.5, lineHeight: 1.3 },
+  '& h1': { fontSize: 24 },
+  '& h2': { fontSize: 20 },
+  '& h3': { fontSize: 17 },
+  '& ul, & ol': { pl: 3, my: 0.5 },
+  '& a': { color: 'primary.main' },
+  '& mark': { color: 'inherit', borderRadius: 0.5, px: 0.25 },
+  '& blockquote': { borderLeft: 3, borderColor: 'divider', pl: 2, mx: 0, my: 1 },
+  '& hr': { border: 0, borderTop: 1, borderColor: 'divider', my: 2 },
+  '& code': {
+    fontFamily: codeFont,
+    fontSize: '0.9em',
+    bgcolor: 'action.selected',
+    borderRadius: 0.5,
+    px: 0.5,
+    py: 0.25,
+  },
+  '& pre': { bgcolor: 'background.default', borderRadius: 1, p: 1.5, my: 1, overflowX: 'auto' },
+  '& pre code': { bgcolor: 'transparent', p: 0, overflowWrap: 'normal' },
+  '& ul[data-type="taskList"]': {
+    listStyle: 'none',
+    pl: 0,
+    '& ul[data-type="taskList"]': { pl: 3 },
+    '& li': { display: 'flex', alignItems: 'flex-start', gap: 1 },
+    '& li > label': { pt: 0.5, userSelect: 'none' },
+    '& li > label input': { width: 16, height: 16, m: 0, mt: '5px', accentColor: 'var(--mui-palette-primary-main)' },
+    '& li > div': { flex: 1, minWidth: 0 },
+    '& li[data-checked="true"] > div > p': { textDecoration: 'line-through', opacity: 0.6 },
+  },
+  '& p.is-editor-empty:first-of-type::before': {
+    content: 'attr(data-placeholder)',
+    color: 'text.secondary',
+    float: 'left',
+    height: 0,
+    pointerEvents: 'none',
+  },
+} satisfies SxProps<Theme>
