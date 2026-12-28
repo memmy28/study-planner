@@ -61,6 +61,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const user = useUser()
   const { logout } = useAuth()
   const { pathname } = useLocation()
+  const isModuleSubpage = /^\/(modul|semester)\//.test(pathname)
   const [error, setError] = useState('')
 
   const linkProps = { component: NavLink, end: true, onClick: onNavigate }
@@ -75,7 +76,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             key={link.to}
             {...link}
             {...linkProps}
-            className={link.to === '/module' && pathname.startsWith('/modul/') ? 'active' : undefined}
+            className={link.to === '/module' && isModuleSubpage ? 'active' : undefined}
           />
         ))}
       </List>

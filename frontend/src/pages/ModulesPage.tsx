@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { Alert, Button } from '@mui/material'
 import { CalendarPlusIcon, PlusIcon } from '@phosphor-icons/react'
 import { deleteModule, getModules } from '../api/modules.ts'
@@ -41,7 +42,17 @@ export default function ModulesPage() {
   return (
     <>
       {semester ? (
-        <SemesterHeading title="Module" semester={semester} />
+        <SemesterHeading title="Module" semester={semester}>
+          <Button
+            component={Link}
+            to={`/semester/${semester.id}/modul/neu`}
+            variant="contained"
+            startIcon={<PlusIcon />}
+            sx={{ ml: 'auto', flexShrink: 0 }}
+          >
+            Neues Modul
+          </Button>
+        </SemesterHeading>
       ) : (
         <HeadingRow variant="h1" title="Module">
           <Button

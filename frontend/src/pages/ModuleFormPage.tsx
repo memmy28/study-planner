@@ -55,10 +55,9 @@ export default function ModuleFormPage() {
 
   return (
     <>
-      <Typography variant="h1">
+      <Typography variant="h1" sx={{ mb: 3 }}>
         {moduleId === null ? 'Neues Modul hinzufügen' : 'Modul bearbeiten'}
       </Typography>
-      <Typography sx={{ color: 'text.secondary', mt: 0.5, mb: 3 }}>{course.name}</Typography>
       <ModuleForm
         initialModule={data.module}
         professors={data.professors}

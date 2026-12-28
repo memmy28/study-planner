@@ -1,10 +1,17 @@
-import { MenuItem, Stack, TextField } from '@mui/material'
+import { useState } from 'react'
+import { Autocomplete, TextField } from '@mui/material'
 import type { Professor } from '../types.ts'
 import FieldGrid from './FieldGrid.tsx'
 import FormField from './FormField.tsx'
 
-const NONE = 'none'
-const NEW = 'new'
+const emptyProfessor: Professor = { id: null, name: '', mail: '', consultationHours: '' }
+
+const normalize = (name: string) => name.trim().toLowerCase()
+
+function getHelperText(professor: Professor | null) {
+  if (professor?.id) return 'Änderungen gelten für alle Module dieses Professors.'
+  return professor?.name.trim() ? 'Wird als neuer Professor angelegt.' : undefined
+}
 
 interface ProfessorFieldsProps {
   professor: Professor | null
@@ -13,52 +20,66 @@ interface ProfessorFieldsProps {
 }
 
 export default function ProfessorFields({ professor, professors, onChange }: ProfessorFieldsProps) {
-  function handleSelect(value: string) {
-    if (value === NONE) onChange(null)
-    else if (value === NEW) onChange({ id: null, name: '', mail: '', consultationHours: '' })
-    else onChange(professors.find(({ id }) => String(id) === value) ?? null)
+  const [typedName, setTypedName] = useState(professor?.name ?? '')
+
+  function update(changes: Partial<Professor>) {
+    const next = { ...(professor ?? emptyProfessor), ...changes }
+    onChange(next.name || next.mail || next.consultationHours ? next : null)
+  }
+
+  function choose(chosen: Professor | null) {
+    setTypedName(chosen?.name ?? '')
+    onChange(chosen)
+  }
+
+  function typeName(name: string) {
+    setTypedName(name)
+    const match = professors.find((known) => normalize(known.name) === normalize(name))
+    if (match) {
+      if (match.id !== professor?.id) onChange(match)
+      return
+    }
+    // The other fields still belong to the known professor, so a new one starts without them.
+    update(professor?.id ? { ...emptyProfessor, name } : { name })
   }
 
   return (
-    <Stack spacing={2}>
-      <TextField
-        select
+    <FieldGrid>
+      <Autocomplete
+        freeSolo
         size="small"
-        fullWidth
-        label="Professor auswählen"
-        value={professor ? (professor.id ?? NEW) : NONE}
-        onChange={(event) => handleSelect(String(event.target.value))}
-        helperText={professor?.id ? 'Änderungen gelten für alle Module dieses Professors.' : undefined}
-      >
-        <MenuItem value={NONE}>Kein Professor</MenuItem>
-        {professors.map(({ id, name }) => (
-          <MenuItem key={id} value={id ?? NEW}>
-            {name}
-          </MenuItem>
-        ))}
-        <MenuItem value={NEW}>Neuen Professor anlegen</MenuItem>
-      </TextField>
-      {professor && (
-        <FieldGrid>
-          <FormField
+        options={professors}
+        value={professors.find(({ id }) => id === professor?.id) ?? null}
+        inputValue={typedName}
+        getOptionLabel={(option) => (typeof option === 'string' ? option : option.name)}
+        getOptionKey={(option) => (typeof option === 'string' ? option : (option.id ?? option.name))}
+        onChange={(_event, option) => {
+          if (typeof option !== 'string') choose(option)
+        }}
+        onInputChange={(_event, name, reason) => {
+          if (reason === 'input') typeName(name)
+        }}
+        onBlur={() => setTypedName(professor?.name ?? '')}
+        renderInput={(params) => (
+          <TextField
+            {...params}
             label="Name des Professors"
-            value={professor.name}
-            onChange={(name) => onChange({ ...professor, name })}
-            required
+            required={professor !== null}
+            helperText={getHelperText(professor)}
           />
-          <FormField
-            label="Mail"
-            type="email"
-            value={professor.mail}
-            onChange={(mail) => onChange({ ...professor, mail })}
-          />
-          <FormField
-            label="Sprechzeiten"
-            value={professor.consultationHours}
-            onChange={(consultationHours) => onChange({ ...professor, consultationHours })}
-          />
-        </FieldGrid>
-      )}
-    </Stack>
+        )}
+      />
+      <FormField
+        label="Mail"
+        type="email"
+        value={professor?.mail ?? ''}
+        onChange={(mail) => update({ mail })}
+      />
+      <FormField
+        label="Sprechzeiten"
+        value={professor?.consultationHours ?? ''}
+        onChange={(consultationHours) => update({ consultationHours })}
+      />
+    </FieldGrid>
   )
 }
