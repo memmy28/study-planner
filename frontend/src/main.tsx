@@ -11,7 +11,7 @@ import theme from './theme.ts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider theme={theme} defaultMode="dark">
+    <ThemeProvider theme={theme}>
       <CssBaseline enableColorScheme />
       <BrowserRouter>
         <AuthProvider>

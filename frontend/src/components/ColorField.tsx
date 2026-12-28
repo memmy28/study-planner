@@ -1,5 +1,5 @@
 import { Box } from '@mui/material'
-import { getContrastRatio, useColorScheme, useTheme } from '@mui/material/styles'
+import { getContrastRatio, useTheme } from '@mui/material/styles'
 import FormField from './FormField.tsx'
 
 const MIN_CONTRAST = 3 // WCAG minimum for graphical elements
@@ -11,10 +11,7 @@ interface ColorFieldProps {
 
 export default function ColorField({ value, onChange }: ColorFieldProps) {
   const theme = useTheme()
-  const { colorScheme = 'dark' } = useColorScheme()
-  const background =
-    theme.colorSchemes[colorScheme]?.palette.background.paper ?? theme.palette.background.paper
-  const hasLowContrast = getContrastRatio(value, background) < MIN_CONTRAST
+  const hasLowContrast = getContrastRatio(value, theme.palette.background.paper) < MIN_CONTRAST
 
   return (
     <FormField
@@ -25,8 +22,7 @@ export default function ColorField({ value, onChange }: ColorFieldProps) {
       helperText={
         hasLowContrast && (
           <Box component="span" role="status" sx={{ color: 'warning.main' }}>
-            Zu wenig Kontrast zum Hintergrund. Wähle eine{' '}
-            {colorScheme === 'dark' ? 'hellere' : 'dunklere'} Farbe.
+            Zu wenig Kontrast zum Hintergrund. Wähle eine hellere Farbe.
           </Box>
         )
       }
