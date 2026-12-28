@@ -4,6 +4,7 @@ import { Alert } from '@mui/material'
 import { createModule, getModule, getProfessors, updateModule } from '../api/modules.ts'
 import { useUser } from '../auth/useAuth.ts'
 import BackButton from '../components/BackButton.tsx'
+import ModuleAccent from '../components/ModuleAccent.tsx'
 import ModuleForm from '../components/ModuleForm.tsx'
 import PageHeading from '../components/PageHeading.tsx'
 import type { ModuleInput, ModuleStatus, Professor } from '../types.ts'
@@ -31,6 +32,7 @@ export default function ModuleFormPage() {
   const { studyCourses } = useUser()
   const goBack = useGoBack()
   const [data, setData] = useState<FormData | null>(null)
+  const [color, setColor] = useState<string | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -56,11 +58,10 @@ export default function ModuleFormPage() {
   }
 
   return (
-    <>
+    <ModuleAccent color={color ?? data.module.color}>
       <BackButton />
       <PageHeading
         title={moduleId === null ? 'Neues Modul hinzufügen' : 'Modul bearbeiten'}
-        starColor={moduleId === null ? undefined : data.module.color}
         sx={{ mb: 3 }}
       />
       <ModuleForm
@@ -68,9 +69,10 @@ export default function ModuleFormPage() {
         professors={data.professors}
         semesters={course.semesters}
         submitLabel={moduleId === null ? 'Hinzufügen' : 'Speichern'}
+        onColorChange={setColor}
         onSubmit={save}
         onCancel={goBack}
       />
-    </>
+    </ModuleAccent>
   )
 }

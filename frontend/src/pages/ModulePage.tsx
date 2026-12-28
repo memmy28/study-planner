@@ -1,20 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Alert, Box, Button, GlobalStyles, IconButton, Paper, Stack } from '@mui/material'
+import { Alert, Box, Button, IconButton, Paper, Stack } from '@mui/material'
 import { InfoIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { deleteModule, getModule, updateModuleStatus } from '../api/modules.ts'
-import { getModuleAccent } from '../color.ts'
 import BackButton from '../components/BackButton.tsx'
 import HeadingRow from '../components/HeadingRow.tsx'
+import ModuleAccent from '../components/ModuleAccent.tsx'
 import ModuleDeleteDialog from '../components/ModuleDeleteDialog.tsx'
 import ModuleInfo from '../components/ModuleInfo.tsx'
 import ModuleStatusMenu from '../components/ModuleStatusMenu.tsx'
 import NoteSections from '../components/notes/NoteSections.tsx'
 import type { Module, ModuleStatus } from '../types.ts'
-
-// Menus, dialogs and tooltips are rendered outside of the page, next to those of the sidebar.
-const PAGE_OVERLAYS =
-  'body > .MuiModal-root:not(.MuiDrawer-root, .app-menu), body > .MuiPopper-root'
 
 export default function ModulePage() {
   const moduleId = Number(useParams().moduleId)
@@ -48,11 +44,8 @@ export default function ModulePage() {
     }
   }
 
-  const accent = module && getModuleAccent(module.color)
-
   return (
-    <Box sx={{ ...accent, flex: 1, display: 'flex', flexDirection: 'column' }}>
-      {accent && <GlobalStyles styles={{ [PAGE_OVERLAYS]: accent }} />}
+    <ModuleAccent color={module?.color}>
       {(module || error) && <BackButton />}
       <Stack useFlexGap spacing={3}>
         {error && <Alert severity="error">{error}</Alert>}
@@ -120,6 +113,6 @@ export default function ModulePage() {
           </>
         )}
       </Stack>
-    </Box>
+    </ModuleAccent>
   )
 }

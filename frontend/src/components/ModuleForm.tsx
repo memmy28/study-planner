@@ -16,6 +16,7 @@ interface ModuleFormProps {
   professors: Professor[]
   semesters: Semester[]
   submitLabel: string
+  onColorChange: (color: string) => void
   onSubmit: (module: ModuleInput) => Promise<void>
   onCancel: () => void
 }
@@ -36,6 +37,7 @@ export default function ModuleForm({
   professors,
   semesters,
   submitLabel,
+  onColorChange,
   onSubmit,
   onCancel,
 }: ModuleFormProps) {
@@ -88,7 +90,13 @@ export default function ModuleForm({
               </MenuItem>
             ))}
           </TextField>
-          <ColorField value={module.color} onChange={(color) => update({ color })} />
+          <ColorField
+            value={module.color}
+            onChange={(color) => {
+              update({ color })
+              onColorChange(color)
+            }}
+          />
         </FieldGrid>
       </FormSection>
 

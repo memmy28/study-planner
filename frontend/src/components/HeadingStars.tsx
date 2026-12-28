@@ -5,14 +5,21 @@ import { createSmallStarStyles, smallStars } from './smallStars.ts'
 
 const SCALE = 1.7
 
-export default function HeadingStars({ color = 'primary.main' }: { color?: string }) {
+export default function HeadingStars() {
   const [styles] = useState(() => createSmallStarStyles(36, 5))
 
   return (
     <Box
       component="span"
       aria-hidden
-      sx={{ position: 'relative', display: 'block', flexShrink: 0, width: 66, height: 43, color }}
+      sx={{
+        position: 'relative',
+        display: 'block',
+        flexShrink: 0,
+        width: 66,
+        height: 43,
+        color: 'primary.main',
+      }}
     >
       {smallStars.map(({ size, top, left }, index) => (
         <Box
