@@ -1,8 +1,8 @@
 import { IconButton, MenuItem, Stack, TextField, Tooltip } from '@mui/material'
-import { StarIcon } from '@phosphor-icons/react'
 import type { ModuleGroup } from '../useModuleGroups.ts'
 import { TASK_SORT_LABELS, type TaskFilters, type TaskSort } from '../useTaskFilters.ts'
 import FormField from './FormField.tsx'
+import StarIcon from './StarIcon.tsx'
 import { renderModuleOptions } from './moduleOptions.tsx'
 
 const selectSx = { flex: '1 1 0', minWidth: 0, maxWidth: 220 }
@@ -83,7 +83,7 @@ export default function TaskFilterBar({ filters, moduleGroups, onChange }: TaskF
             '&:hover': { borderColor: important ? 'primary.main' : 'text.primary' },
           }}
         >
-          <StarIcon size={20} weight={important ? 'fill' : 'regular'} />
+          <StarIcon size={20} outlined={!important} />
         </IconButton>
       </Tooltip>
     </Stack>

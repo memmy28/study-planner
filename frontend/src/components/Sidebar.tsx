@@ -19,11 +19,11 @@ import {
   GraduationCapIcon,
   HouseIcon,
   SignOutIcon,
-  StarIcon,
   type Icon as IconType,
 } from '@phosphor-icons/react'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import { SIDEBAR_WIDTH } from '../layout.ts'
+import StarIcon from './StarIcon.tsx'
 import StudyCourseSwitcher from './StudyCourseSwitcher.tsx'
 
 const setupLinks = [{ label: 'Studiengang', to: '/studiengang', icon: GraduationCapIcon }]
@@ -40,9 +40,9 @@ type SidebarItemProps = ListItemButtonProps<
 >
 
 const smallStars = [
-  { size: 13, top: -9, left: 0, rotate: -14 },
-  { size: 8, top: 6, left: 13, rotate: 20 },
-  { size: 10, top: -6, left: 26, rotate: 8 },
+  { size: 15, top: -10, left: 0, rotate: -14 },
+  { size: 10, top: 5, left: 13, rotate: 20 },
+  { size: 12, top: -7, left: 27, rotate: 8 },
 ]
 
 const randomOffset = (max: number) => (Math.random() * 2 - 1) * max
@@ -60,7 +60,7 @@ const starItemSx: SxProps<Theme> = {
   '&, &:hover, &.Mui-focusVisible': { bgcolor: 'transparent' },
   '& .MuiListItemIcon-root': {
     position: 'relative',
-    minWidth: 37,
+    minWidth: 42,
     color: 'primary.main',
     '& svg': { position: 'relative' },
   },
@@ -107,9 +107,9 @@ function SidebarItem({ label, icon: Icon, ...buttonProps }: SidebarItemProps) {
             className="star"
             aria-hidden
             style={starStyles.big}
-            sx={{ position: 'absolute', top: -17, left: -17, display: 'flex' }}
+            sx={{ position: 'absolute', top: -25, left: -24, display: 'flex' }}
           >
-            <StarIcon size={54} weight="fill" />
+            <StarIcon size={68} />
           </Box>
           <Icon size={20} />
         </ListItemIcon>
@@ -122,7 +122,7 @@ function SidebarItem({ label, icon: Icon, ...buttonProps }: SidebarItemProps) {
               style={starStyles.small[index]}
               sx={{ position: 'absolute', top, left, display: 'flex' }}
             >
-              <StarIcon size={size} weight="fill" />
+              <StarIcon size={size} />
             </Box>
           ))}
         </Box>
@@ -156,7 +156,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     >
       <StudyCourseSwitcher onNavigate={onNavigate} onError={setError} />
 
-      <List disablePadding sx={{ display: 'grid', gap: 1 }}>
+      <List disablePadding sx={{ display: 'grid', gap: 2 }}>
         {(user.studyCourse ? mainLinks : setupLinks).map((link) => (
           <SidebarItem
             key={link.to}
@@ -167,7 +167,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </List>
 
-      <List disablePadding sx={{ display: 'grid', gap: 1, mt: 'auto' }}>
+      <List disablePadding sx={{ display: 'grid', gap: 2, mt: 'auto', mb: 2 }}>
         {user.studyCourse && (
           <SidebarItem
             label="Mein Studium"

@@ -11,10 +11,11 @@ import {
   MenuItem,
   Typography,
 } from '@mui/material'
-import { CaretDownIcon, CheckIcon, GearSixIcon, NotebookIcon, StarIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, CheckIcon, GearSixIcon, NotebookIcon } from '@phosphor-icons/react'
 import { activateStudyCourse } from '../api/studyCourses.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import { formatPossessive } from '../format.ts'
+import StarIcon from './StarIcon.tsx'
 
 interface StudyCourseSwitcherProps {
   onNavigate?: () => void
@@ -93,10 +94,10 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
               right: -9,
               display: 'flex',
               color: 'primary.main',
-              '& path': { stroke: (theme) => theme.vars.palette.sidebar, strokeWidth: 20 },
+              '& polygon': { stroke: (theme) => theme.vars.palette.sidebar, strokeWidth: 20 },
             }}
           >
-            <StarIcon size={20} weight="fill" />
+            <StarIcon size={22} />
           </Box>
         </Box>
         <Typography

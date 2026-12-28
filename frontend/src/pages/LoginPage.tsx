@@ -1,13 +1,34 @@
 import { useState } from 'react'
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
 import { Alert, Box, Paper, Typography } from '@mui/material'
-import { StarIcon } from '@phosphor-icons/react'
 import { useAuth } from '../auth/useAuth.ts'
+import StarIcon from '../components/StarIcon.tsx'
 
-const stars = [
-  { size: 54, top: 0, left: 0, rotate: -14 },
-  { size: 32, top: 44, left: 50, rotate: 20 },
-  { size: 42, top: 6, left: 82, rotate: 8 },
+const backgroundStars = [
+  {
+    size: '110vmin',
+    rotate: -14,
+    position: { top: '-44vmin', left: '-36vmin' },
+    portraitDisplay: 'flex',
+  },
+  {
+    size: '66vmin',
+    rotate: 24,
+    position: { top: '-30vmin', right: '4vmin' },
+    portraitDisplay: 'none',
+  },
+  {
+    size: '72vmin',
+    rotate: 12,
+    position: { bottom: '-38vmin', left: 0 },
+    portraitDisplay: 'none',
+  },
+  {
+    size: '124vmin',
+    rotate: -8,
+    position: { bottom: '-58vmin', right: '-42vmin' },
+    portraitDisplay: 'flex',
+  },
 ]
 
 export default function LoginPage() {
@@ -17,20 +38,50 @@ export default function LoginPage() {
   const showGoogleError = () => setError('Die Anmeldung mit Google hat nicht geklappt.')
 
   return (
-    <Box component="main" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2 }}>
-      <Paper sx={{ p: 5, width: '100%', maxWidth: 400, textAlign: 'center', borderRadius: 2 }}>
+    <Box
+      component="main"
+      sx={{
+        position: 'relative',
+        overflow: 'hidden',
+        minHeight: '100vh',
+        display: 'grid',
+        placeItems: 'center',
+        p: 2,
+      }}
+    >
+      {backgroundStars.map(({ size, rotate, position, portraitDisplay }) => (
+        <Box
+          key={size}
+          aria-hidden
+          sx={{
+            position: 'absolute',
+            ...position,
+            display: 'flex',
+            '@media (orientation: portrait)': { display: portraitDisplay },
+            rotate: `${rotate}deg`,
+            color: 'background.paper',
+          }}
+        >
+          <StarIcon size={size} />
+        </Box>
+      ))}
+      <Paper
+        sx={{
+          position: 'relative',
+          p: 5,
+          width: '100%',
+          maxWidth: 400,
+          textAlign: 'center',
+          borderRadius: 2,
+          // Keeps the card visible where a star of the same color is behind it.
+          boxShadow: (theme) => `0 0 0 10px ${theme.vars.palette.background.default}`,
+        }}
+      >
         <Box
           aria-hidden
-          sx={{ position: 'relative', width: 124, height: 76, mx: 'auto', color: 'primary.main' }}
+          sx={{ display: 'inline-flex', rotate: '-12deg', color: 'primary.main' }}
         >
-          {stars.map(({ size, top, left, rotate }) => (
-            <Box
-              key={left}
-              sx={{ position: 'absolute', top, left, display: 'flex', rotate: `${rotate}deg` }}
-            >
-              <StarIcon size={size} weight="fill" />
-            </Box>
-          ))}
+          <StarIcon size={96} />
         </Box>
         <Typography variant="h1" sx={{ mt: 1 }}>
           Study Planner
