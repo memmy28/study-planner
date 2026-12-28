@@ -1,7 +1,7 @@
 import { darken, decomposeColor, getContrastRatio, lighten } from '@mui/material/styles'
 
 const LIGHT_TEXT = '#ffffff'
-const DARK_TEXT = '#1c1c1e'
+const DARK_TEXT = '#000000'
 
 export const getReadableTextColor = (background: string) =>
   getContrastRatio(LIGHT_TEXT, background) > getContrastRatio(DARK_TEXT, background)
