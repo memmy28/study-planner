@@ -1,8 +1,14 @@
 import { useState } from 'react'
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
 import { Alert, Box, Paper, Typography } from '@mui/material'
-import { NotebookIcon } from '@phosphor-icons/react'
+import { StarIcon } from '@phosphor-icons/react'
 import { useAuth } from '../auth/useAuth.ts'
+
+const stars = [
+  { size: 54, top: 0, left: 0, rotate: -14 },
+  { size: 32, top: 44, left: 50, rotate: 20 },
+  { size: 42, top: 6, left: 82, rotate: 8 },
+]
 
 export default function LoginPage() {
   const { googleClientId, login } = useAuth()
@@ -13,8 +19,18 @@ export default function LoginPage() {
   return (
     <Box component="main" sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center', p: 2 }}>
       <Paper sx={{ p: 5, width: '100%', maxWidth: 400, textAlign: 'center', borderRadius: 2 }}>
-        <Box sx={{ color: 'primary.main' }}>
-          <NotebookIcon size={52} weight="fill" />
+        <Box
+          aria-hidden
+          sx={{ position: 'relative', width: 124, height: 76, mx: 'auto', color: 'primary.main' }}
+        >
+          {stars.map(({ size, top, left, rotate }) => (
+            <Box
+              key={left}
+              sx={{ position: 'absolute', top, left, display: 'flex', rotate: `${rotate}deg` }}
+            >
+              <StarIcon size={size} weight="fill" />
+            </Box>
+          ))}
         </Box>
         <Typography variant="h1" sx={{ mt: 1 }}>
           Study Planner
