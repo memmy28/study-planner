@@ -1,7 +1,7 @@
 # study-planner
 This is gonna be a website for a study planner.
 
-- `frontend/`: React (Vite), MUI Material, Phosphor Icons
+- `frontend/`: React (Vite), React Router, MUI Material, Phosphor Icons
 - `backend/`: Express API with a SQLite database
 
 ## Setup (once)
@@ -14,6 +14,21 @@ npm install
 cd ../frontend
 npm install
 ```
+
+### Google login
+
+The login needs a free Google client ID.
+
+1. Open https://console.cloud.google.com and create a project.
+2. Go to **Google Auth Platform** and fill in the app name and your email. Choose **External** as the audience.
+3. Under **Audience**, add your own Google address as a test user.
+4. Under **Clients**, create a client of type **Web application**.
+5. Under **Authorized JavaScript origins**, add both `http://localhost` and `http://localhost:2400`.
+6. Copy the client ID (it ends in `.apps.googleusercontent.com`).
+7. Copy `backend/.env.example` to `backend/.env` if it does not exist yet, and paste the ID after `GOOGLE_CLIENT_ID=`.
+8. Restart the backend.
+
+You do not need the client secret.
 
 ## Run
 
@@ -40,10 +55,17 @@ Then open http://localhost:2400.
 In `backend/data/study-planner.db`, created the first time the backend starts.
 It is not committed to git. Delete the file to start with an empty database.
 
+Tables: `users`, `sessions` (who is logged in), `tasks` (each task belongs to a user).
+
 ## API
+
+All `/api/tasks` routes need a login.
 
 | Method | URL | What it does |
 | --- | --- | --- |
+| GET | `/api/auth/session` | The logged-in user, or `null` |
+| POST | `/api/auth/google` | Log in with a Google token |
+| POST | `/api/auth/logout` | Log out |
 | GET | `/api/tasks` | List tasks |
 | POST | `/api/tasks` | Create a task (`title`, `subject`, `dueDate`) |
 | PATCH | `/api/tasks/:id` | Change a task |

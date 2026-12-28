@@ -12,7 +12,9 @@ const toTask = (row) => ({
   done: row.done === 1,
 })
 
-const findTask = (id) => db.prepare('SELECT * FROM tasks WHERE id = ?').get(id)
+// Every query also checks user_id, so users only ever reach their own tasks.
+const findTask = (id, userId) =>
+  db.prepare('SELECT * FROM tasks WHERE id = ? AND user_id = ?').get(id, userId)
 
 const isValidDate = (value) => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
@@ -22,18 +24,18 @@ const isValidDate = (value) => {
 
 // Returns an error message, or null if the task is fine to save.
 function validate({ title, subject, dueDate, done }) {
-  if (typeof title !== 'string' || !title.trim()) return 'Title is required'
-  if (typeof subject !== 'string') return 'Subject must be text'
-  if (dueDate !== null && !isValidDate(dueDate)) return 'Due date must be a valid YYYY-MM-DD date'
-  if (typeof done !== 'boolean') return 'Done must be true or false'
+  if (typeof title !== 'string' || !title.trim()) return 'Bitte gib einen Titel ein.'
+  if (typeof subject !== 'string') return 'Das Fach muss Text sein.'
+  if (dueDate !== null && !isValidDate(dueDate)) return 'Das Datum ist ungültig.'
+  if (typeof done !== 'boolean') return '"done" muss true oder false sein.'
   return null
 }
 
 // GET /api/tasks: list all tasks, open ones first, then by due date
 router.get('/', (req, res) => {
   const rows = db
-    .prepare('SELECT * FROM tasks ORDER BY done, due_date IS NULL, due_date, id')
-    .all()
+    .prepare('SELECT * FROM tasks WHERE user_id = ? ORDER BY done, due_date IS NULL, due_date, id')
+    .all(req.user.id)
   res.json(rows.map(toTask))
 })
 
@@ -44,15 +46,15 @@ router.post('/', (req, res) => {
   if (error) return res.status(400).json({ error })
 
   const { lastInsertRowid } = db
-    .prepare('INSERT INTO tasks (title, subject, due_date) VALUES (?, ?, ?)')
-    .run(title.trim(), subject.trim(), dueDate)
-  res.status(201).json(toTask(findTask(lastInsertRowid)))
+    .prepare('INSERT INTO tasks (user_id, title, subject, due_date) VALUES (?, ?, ?, ?)')
+    .run(req.user.id, title.trim(), subject.trim(), dueDate)
+  res.status(201).json(toTask(findTask(lastInsertRowid, req.user.id)))
 })
 
 // PATCH /api/tasks/:id: change only the fields that were sent
 router.patch('/:id', (req, res) => {
-  const row = findTask(req.params.id)
-  if (!row) return res.status(404).json({ error: 'Task not found' })
+  const row = findTask(req.params.id, req.user.id)
+  if (!row) return res.status(404).json({ error: 'Aufgabe nicht gefunden.' })
 
   const task = { ...toTask(row), ...req.body }
   const error = validate(task)
@@ -65,13 +67,15 @@ router.patch('/:id', (req, res) => {
     task.done ? 1 : 0,
     row.id,
   )
-  res.json(toTask(findTask(row.id)))
+  res.json(toTask(findTask(row.id, req.user.id)))
 })
 
 // DELETE /api/tasks/:id: remove a task
 router.delete('/:id', (req, res) => {
-  const { changes } = db.prepare('DELETE FROM tasks WHERE id = ?').run(req.params.id)
-  if (changes === 0) return res.status(404).json({ error: 'Task not found' })
+  const { changes } = db
+    .prepare('DELETE FROM tasks WHERE id = ? AND user_id = ?')
+    .run(req.params.id, req.user.id)
+  if (changes === 0) return res.status(404).json({ error: 'Aufgabe nicht gefunden.' })
   res.status(204).end()
 })
 
