@@ -50,24 +50,24 @@ npm run dev
 
 Then open http://localhost:2400.
 
-## Start automatically with Windows
+## Start from the desktop
 
-Run this once in PowerShell, in the project folder. It adds a shortcut to your Startup folder:
+Run this once in PowerShell, in the project folder. It adds a shortcut to your desktop:
 
 ```
-$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath("Startup"))\Study Planner.lnk")
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath("Desktop"))\Study Planner.lnk")
 $shortcut.TargetPath = "$PSHOME\powershell.exe"
-$shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PWD\scripts\start.ps1`""
+$shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PWD\scripts\start.ps1`" -Open"
+$shortcut.IconLocation = "$PWD\scripts\study-planner.ico"
 $shortcut.WindowStyle = 7
 $shortcut.Save()
 ```
 
-Both servers then start in the background when you log in, and still pick up code changes. Servers that are already running are left alone.
+A double-click starts both servers in the background and opens the app in your browser. The servers still pick up code changes. Servers that are already running are left alone.
 
-- Stop them: `powershell -ExecutionPolicy Bypass -File scripts/stop.ps1`. Do this before using the two terminals above.
-- Start them again: `powershell -ExecutionPolicy Bypass -File scripts/start.ps1`
+- Stop them: `powershell -ExecutionPolicy Bypass -File scripts/stop.ps1`. Do this before using the two terminals above. Closing the browser does not stop them.
+- Start them without opening the browser: `powershell -ExecutionPolicy Bypass -File scripts/start.ps1`
 - Logs: `%LOCALAPPDATA%\study-planner`
-- Turn it off: press Win+R, open `shell:startup` and delete **Study Planner**.
 
 ## Check types
 
