@@ -40,6 +40,7 @@ const findGradingParts = (gradeId: number) =>
       endTime: row.end_time,
       room: row.room,
       partlyGrade: row.partly_grade,
+      done: row.done === 1,
     }))
 
 const findGrades = (moduleId: number) =>
@@ -165,6 +166,7 @@ function saveGrades(moduleId: number, grades: GradeInput[]) {
           end_time: part.endTime,
           room: part.room,
           partly_grade: part.partlyGrade,
+          done: part.done ? 1 : 0,
         },
       })),
     ),
@@ -235,6 +237,18 @@ export const saveModule = db.transaction(
 
 export const deleteModule = (userId: number, moduleId: number) =>
   db.prepare('DELETE FROM module WHERE id = ? AND user_id = ?').run(moduleId, userId).changes > 0
+
+export const setGradingPartDone = (userId: number, partId: number, done: boolean) =>
+  db
+    .prepare(
+      `UPDATE grading_part SET done = ?
+       WHERE id = ? AND grade_id IN (
+         SELECT grade.id FROM grade
+         JOIN module ON module.id = module_id
+         WHERE user_id = ?
+       )`,
+    )
+    .run(done ? 1 : 0, partId, userId).changes > 0
 
 export const deleteSemesterWithModules = db.transaction((semesterId: number) => {
   db.prepare(

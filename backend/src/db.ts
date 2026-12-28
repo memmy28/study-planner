@@ -19,7 +19,8 @@ const CREATE_GRADING_PART = `
     start_time   TEXT,
     end_time     TEXT,
     room         TEXT    NOT NULL DEFAULT '',
-    partly_grade REAL
+    partly_grade REAL,
+    done         INTEGER NOT NULL DEFAULT 0
   );
 `
 
@@ -148,10 +149,16 @@ if (gradingPartColumns.some(({ name, notnull }) => name === 'date' && notnull ==
     db.exec(`
       ALTER TABLE grading_part RENAME TO old_grading_part;
       ${CREATE_GRADING_PART}
-      INSERT INTO grading_part SELECT * FROM old_grading_part;
+      INSERT INTO grading_part (id, grade_id, kind, deadline, date, start_time, end_time, room, partly_grade)
+        SELECT id, grade_id, kind, deadline, date, start_time, end_time, room, partly_grade
+        FROM old_grading_part;
       DROP TABLE old_grading_part;
     `)
   })()
+}
+
+if (!hasColumn('grading_part', 'done')) {
+  db.exec('ALTER TABLE grading_part ADD COLUMN done INTEGER NOT NULL DEFAULT 0')
 }
 
 if (hasColumn('grade', 'lecture_id')) {

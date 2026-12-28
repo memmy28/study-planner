@@ -1,29 +1,24 @@
 import { useState, type ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router'
 import { Box, Chip, IconButton, Link, Paper, Typography } from '@mui/material'
-import { getContrastRatio } from '@mui/material/styles'
 import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
+import { getModuleColors } from '../color.ts'
 import { formatGrade, formatGradingPart, formatLecture } from '../format.ts'
+import { compareByDate } from '../gradingParts.ts'
 import {
   DAY_LABELS,
   GRADE_STATUS_LABELS,
   GRADING_PART_KIND_LABELS,
   MODULE_STATUS_LABELS,
 } from '../labels.ts'
-import type { GradingPart, Module } from '../types.ts'
+import type { Module } from '../types.ts'
 import DeleteDialog from './DeleteDialog.tsx'
 
 interface ModuleCardProps {
   module: Module
+  detailed?: boolean
   onDelete: () => void
 }
-
-const getReadableTextColor = (background: string) =>
-  getContrastRatio('#ffffff', background) > getContrastRatio('#1c1c1e', background)
-    ? '#ffffff'
-    : '#1c1c1e'
-
-const sortKey = ({ date, startTime }: GradingPart) => `${date ?? '9999'} ${startTime ?? ''}`
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -38,7 +33,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-export default function ModuleCard({ module, onDelete }: ModuleCardProps) {
+export default function ModuleCard({ module, detailed, onDelete }: ModuleCardProps) {
   const [confirming, setConfirming] = useState(false)
   const { name, color, status, professor } = module
 
@@ -49,19 +44,30 @@ export default function ModuleCard({ module, onDelete }: ModuleCardProps) {
   )
   const parts = module.grades
     .flatMap((grade) => grade.parts.map((part) => ({ ...part, status: grade.status })))
-    .toSorted((a, b) => sortKey(a).localeCompare(sortKey(b)))
+    .toSorted(compareByDate)
   const finalGrades = module.grades.flatMap(({ finalGrade }) => finalGrade ?? [])
 
   return (
     <Paper component="article" sx={{ p: 2, borderLeft: `4px solid ${color}` }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Typography component="h3" sx={{ fontWeight: 600, overflowWrap: 'anywhere', minWidth: 0 }}>
-          {name}
+          {detailed ? (
+            name
+          ) : (
+            <Link
+              component={RouterLink}
+              to={`/modul/${module.id}`}
+              underline="hover"
+              sx={{ color: 'text.primary' }}
+            >
+              {name}
+            </Link>
+          )}
         </Typography>
         <Chip size="small" label={MODULE_STATUS_LABELS[status]} />
         <IconButton
           component={RouterLink}
-          to={`/modul/${module.id}`}
+          to={`/modul/${module.id}/bearbeiten`}
           aria-label={`${name} bearbeiten`}
           sx={{ ml: 'auto' }}
         >
@@ -87,10 +93,20 @@ export default function ModuleCard({ module, onDelete }: ModuleCardProps) {
         <Row label="Mail:">
           {professor?.mail ? <Link href={`mailto:${professor.mail}`}>{professor.mail}</Link> : '–'}
         </Row>
+        {detailed && professor?.consultationHours && (
+          <Row label="Sprechzeiten:">{professor.consultationHours}</Row>
+        )}
         <Row label="Vorlesungen:">
           {lectures.length === 0 && '–'}
           {lectures.map((lecture) => (
-            <Typography key={lecture.id}>{formatLecture(lecture)}</Typography>
+            <Box key={lecture.id}>
+              <Typography>{formatLecture(lecture)}</Typography>
+              {detailed && lecture.additionalInformation && (
+                <Typography variant="body2" sx={{ color: 'text.secondary', whiteSpace: 'pre-line' }}>
+                  {lecture.additionalInformation}
+                </Typography>
+              )}
+            </Box>
           ))}
         </Row>
         <Row label="Leistungsnachweise:">
@@ -104,7 +120,7 @@ export default function ModuleCard({ module, onDelete }: ModuleCardProps) {
               <Chip
                 size="small"
                 label={GRADING_PART_KIND_LABELS[part.kind]}
-                sx={{ bgcolor: color, color: getReadableTextColor(color) }}
+                sx={getModuleColors(color)}
               />
               <Chip
                 size="small"

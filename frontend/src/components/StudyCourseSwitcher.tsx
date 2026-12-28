@@ -14,6 +14,7 @@ import {
 import { CaretDownIcon, CheckIcon, GearSixIcon, NotebookIcon } from '@phosphor-icons/react'
 import { activateStudyCourse } from '../api/studyCourses.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
+import { formatPossessive } from '../format.ts'
 
 interface StudyCourseSwitcherProps {
   onNavigate?: () => void
@@ -75,7 +76,7 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
         <Typography
           sx={{ flex: 1, fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: 'anywhere' }}
         >
-          {displayName}&apos;s {studyCourse?.name ?? 'Workspace'}
+          {formatPossessive(displayName)} {studyCourse?.name ?? 'Workspace'}
         </Typography>
         {studyCourse && <CaretDownIcon size={16} style={{ flexShrink: 0 }} />}
       </ButtonBase>

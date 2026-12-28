@@ -35,6 +35,7 @@ export interface GradingPart {
   endTime: string | null
   room: string
   partlyGrade: number | null
+  done: boolean
 }
 
 export interface Grade {

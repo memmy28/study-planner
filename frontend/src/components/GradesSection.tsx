@@ -1,4 +1,5 @@
 import { FormControlLabel, Switch } from '@mui/material'
+import { isSubmission } from '../format.ts'
 import { GRADE_STATUS_LABELS, GRADING_PART_KIND_LABELS } from '../labels.ts'
 import type { Grade, GradingPart, GradingPartKind } from '../types.ts'
 import FieldGrid from './FieldGrid.tsx'
@@ -16,6 +17,7 @@ const createPart = (): GradingPart => ({
   endTime: null,
   room: '',
   partlyGrade: null,
+  done: false,
 })
 
 const createGrade = (): Grade => ({
@@ -64,7 +66,9 @@ export default function GradesSection({ grades, onChange }: GradesSectionProps) 
                     label="Art"
                     value={part.kind}
                     options={GRADING_PART_KIND_LABELS}
-                    onChange={(kind) => updatePart({ kind })}
+                    onChange={(kind) =>
+                      updatePart({ kind, deadline: kind !== 'exam' && part.deadline })
+                    }
                   />
                   <FormField
                     label="Datum"
@@ -73,12 +77,12 @@ export default function GradesSection({ grades, onChange }: GradesSectionProps) 
                     onChange={(date) => updatePart({ date: date || null })}
                   />
                   <FormField
-                    label={part.deadline ? 'Abgabe bis' : 'Beginn'}
+                    label={isSubmission(part) ? 'Abgabe bis' : 'Beginn'}
                     type="time"
                     value={part.startTime ?? ''}
                     onChange={(startTime) => updatePart({ startTime: startTime || null })}
                   />
-                  {!part.deadline && (
+                  {!isSubmission(part) && (
                     <FormField
                       label="Ende"
                       type="time"
@@ -97,20 +101,22 @@ export default function GradesSection({ grades, onChange }: GradesSectionProps) 
                     onChange={(partlyGrade) => updatePart({ partlyGrade })}
                   />
                 </FieldGrid>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={part.deadline}
-                      onChange={(event) =>
-                        updatePart({
-                          deadline: event.target.checked,
-                          endTime: event.target.checked ? null : part.endTime,
-                        })
-                      }
-                    />
-                  }
-                  label="Abgabefrist statt festem Termin"
-                />
+                {part.kind !== 'exam' && (
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        checked={part.deadline}
+                        onChange={(event) =>
+                          updatePart({
+                            deadline: event.target.checked,
+                            endTime: event.target.checked ? null : part.endTime,
+                          })
+                        }
+                      />
+                    }
+                    label="Abgabefrist statt festem Termin"
+                  />
+                )}
               </>
             )}
           />

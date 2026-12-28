@@ -96,6 +96,7 @@ export interface GradingPartRow {
   end_time: string | null
   room: string
   partly_grade: number | null
+  done: number
 }
 
 export interface User {

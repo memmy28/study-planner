@@ -66,7 +66,7 @@ Tables: `study_courses`, `semester` (each belongs to one study course), `users` 
 
 ## API
 
-All `/api/user`, `/api/tasks`, `/api/modules`, `/api/professors`, `/api/semesters` and `/api/study-courses` routes need a login.
+All `/api/user`, `/api/tasks`, `/api/modules`, `/api/grading-parts`, `/api/professors`, `/api/semesters` and `/api/study-courses` routes need a login.
 
 | Method | URL | What it does |
 | --- | --- | --- |
@@ -86,6 +86,7 @@ All `/api/user`, `/api/tasks`, `/api/modules`, `/api/professors`, `/api/semester
 | GET | `/api/modules/:id` | Get one module |
 | PUT | `/api/modules/:id` | Change a module |
 | DELETE | `/api/modules/:id` | Delete a module |
+| PATCH | `/api/grading-parts/:id` | Tick off a grading part (`done`) |
 | GET | `/api/professors` | List your professors |
 | GET | `/api/tasks` | List tasks of the active study course |
 | POST | `/api/tasks` | Create a task (`title`, `subject`, `dueDate`) |

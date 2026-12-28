@@ -33,6 +33,7 @@ const gradingPart = z
     endTime: time('Die Endzeit des Leistungsnachweises ist ungültig.').nullable(),
     room: text,
     partlyGrade: gradeValue,
+    done: z.boolean().default(false),
   })
   .refine(({ startTime, endTime }) => !startTime || !endTime || endTime > startTime, {
     error: 'Der Leistungsnachweis muss nach seinem Beginn enden.',
