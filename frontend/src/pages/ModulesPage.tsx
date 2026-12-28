@@ -54,7 +54,7 @@ export default function ModulesPage() {
           </Button>
         </SemesterHeading>
       ) : (
-        <HeadingRow variant="h1" title="Module">
+        <HeadingRow title="Module">
           <Button
             variant="contained"
             startIcon={<PlusIcon />}

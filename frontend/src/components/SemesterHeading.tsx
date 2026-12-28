@@ -20,7 +20,7 @@ export default function SemesterHeading({
   const { studyCourse } = useUser()
   const [, setSearchParams] = useSearchParams()
 
-  if (!studyCourse || !semester) return <HeadingRow variant="h1" title={title} />
+  if (!studyCourse || !semester) return <HeadingRow title={title} />
 
   const phase = getSemesterPhase(semester)
 
@@ -37,7 +37,6 @@ export default function SemesterHeading({
   return (
     <Box>
       <HeadingRow
-        variant="h1"
         singleRow
         title={`${title}: ${formatSemester(semester)}`}
         badge={

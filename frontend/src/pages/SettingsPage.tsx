@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 import { useUser } from '../auth/useAuth.ts'
 import DisplayNameForm from '../components/DisplayNameForm.tsx'
+import PageHeading from '../components/PageHeading.tsx'
 
 export default function SettingsPage() {
   const user = useUser()
@@ -16,9 +17,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <Typography variant="h1" sx={{ mb: 3 }}>
-        Einstellungen
-      </Typography>
+      <PageHeading title="Einstellungen" sx={{ mb: 3 }} />
 
       <Typography variant="h2" sx={{ mb: 2 }}>
         Über mich

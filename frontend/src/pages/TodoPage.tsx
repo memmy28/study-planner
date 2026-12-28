@@ -1,6 +1,7 @@
-import { Alert, Box, Typography } from '@mui/material'
+import { Alert, Box } from '@mui/material'
 import { CheckSquareIcon } from '@phosphor-icons/react'
 import EmptyState from '../components/EmptyState.tsx'
+import PageHeading from '../components/PageHeading.tsx'
 import TaskSection from '../components/TaskSection.tsx'
 import { useModuleGroups } from '../useModuleGroups.ts'
 
@@ -9,7 +10,7 @@ export default function TodoPage() {
 
   return (
     <>
-      <Typography variant="h1">ToDo-Liste</Typography>
+      <PageHeading title="ToDo-Liste" />
 
       {error && (
         <Alert severity="error" sx={{ mt: 3 }}>

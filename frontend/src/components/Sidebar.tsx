@@ -25,6 +25,7 @@ import { useAuth, useUser } from '../auth/useAuth.ts'
 import { SIDEBAR_WIDTH } from '../layout.ts'
 import StarIcon from './StarIcon.tsx'
 import StudyCourseSwitcher from './StudyCourseSwitcher.tsx'
+import { createSmallStarStyles, randomOffset, smallStars } from './smallStars.ts'
 
 const setupLinks = [{ label: 'Studiengang', to: '/studiengang', icon: GraduationCapIcon }]
 
@@ -39,20 +40,9 @@ type SidebarItemProps = ListItemButtonProps<
   { label: string; icon: IconType; component?: ElementType }
 >
 
-const smallStars = [
-  { size: 15, top: -10, left: 0, rotate: -14 },
-  { size: 10, top: 5, left: 13, rotate: 20 },
-  { size: 12, top: -7, left: 27, rotate: 8 },
-]
-
-const randomOffset = (max: number) => (Math.random() * 2 - 1) * max
-
 const createStarStyles = (maxAngle = 0, maxShift = 0) => ({
   big: { rotate: `${-10 + randomOffset(maxAngle)}deg` },
-  small: smallStars.map(({ rotate }) => ({
-    rotate: `${rotate + randomOffset(maxAngle * 2)}deg`,
-    translate: `${randomOffset(maxShift)}px ${randomOffset(maxShift)}px`,
-  })),
+  small: createSmallStarStyles(maxAngle * 2, maxShift),
 })
 
 const starItemSx: SxProps<Theme> = {

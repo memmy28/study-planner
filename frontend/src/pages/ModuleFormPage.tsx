@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
-import { Alert, Typography } from '@mui/material'
+import { Alert } from '@mui/material'
 import { createModule, getModule, getProfessors, updateModule } from '../api/modules.ts'
 import { useUser } from '../auth/useAuth.ts'
 import BackButton from '../components/BackButton.tsx'
 import ModuleForm from '../components/ModuleForm.tsx'
+import PageHeading from '../components/PageHeading.tsx'
 import type { ModuleInput, ModuleStatus, Professor } from '../types.ts'
 import { useGoBack } from '../useGoBack.ts'
 
@@ -57,9 +58,11 @@ export default function ModuleFormPage() {
   return (
     <>
       <BackButton />
-      <Typography variant="h1" sx={{ mb: 3 }}>
-        {moduleId === null ? 'Neues Modul hinzufügen' : 'Modul bearbeiten'}
-      </Typography>
+      <PageHeading
+        title={moduleId === null ? 'Neues Modul hinzufügen' : 'Modul bearbeiten'}
+        starColor={moduleId === null ? undefined : data.module.color}
+        sx={{ mb: 3 }}
+      />
       <ModuleForm
         initialModule={data.module}
         professors={data.professors}

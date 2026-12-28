@@ -32,7 +32,7 @@ export default function MyStudiesPage() {
   return (
     <>
       <Box sx={{ mb: 3 }}>
-        <HeadingRow variant="h1" title="Mein Studium">
+        <HeadingRow title="Mein Studium">
           <Button variant="contained" startIcon={<PlusIcon />} onClick={() => setAdding(true)}>
             Neuen Studiengang hinzufügen
           </Button>

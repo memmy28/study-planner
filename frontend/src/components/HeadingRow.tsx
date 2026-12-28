@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { Box, Typography } from '@mui/material'
+import HeadingStars from './HeadingStars.tsx'
+import PageHeading from './PageHeading.tsx'
 
 // Shrinks with the space beside the sidebar, so that a long semester title and a button fit.
-const SINGLE_ROW_FONT_SIZE = { md: 'clamp(1.75rem, calc((100vw - 560px) / 13), 3.1rem)' }
+const SINGLE_ROW_FONT_SIZE = { md: 'clamp(1.75rem, calc((100vw - 640px) / 13), 3.1rem)' }
 
 interface HeadingRowProps {
-  variant: 'h1' | 'h2'
   title: string
   badge?: ReactNode
   singleRow?: boolean
@@ -13,7 +14,6 @@ interface HeadingRowProps {
 }
 
 export default function HeadingRow({
-  variant,
   title,
   badge,
   singleRow,
@@ -32,17 +32,28 @@ export default function HeadingRow({
       }}
     >
       <Box sx={{ display: 'flex', flexWrap, alignItems: 'center', gap: 1, minWidth: 0 }}>
-        <Typography
-          variant={variant}
-          sx={{
-            overflowWrap: 'anywhere',
-            minWidth: 0,
-            fontSize: singleRow ? SINGLE_ROW_FONT_SIZE : undefined,
-          }}
-        >
-          {title}
-        </Typography>
-        {badge}
+        {badge ? (
+          <>
+            <Typography
+              variant="h1"
+              sx={{
+                overflowWrap: 'anywhere',
+                minWidth: 0,
+                fontSize: singleRow ? SINGLE_ROW_FONT_SIZE : undefined,
+              }}
+            >
+              {title}
+            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+              {badge}
+              <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+                <HeadingStars key={title} />
+              </Box>
+            </Box>
+          </>
+        ) : (
+          <PageHeading title={title} />
+        )}
       </Box>
       {children}
     </Box>

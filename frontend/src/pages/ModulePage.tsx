@@ -59,7 +59,7 @@ export default function ModulePage() {
         {module && (
           <>
             <Box>
-              <HeadingRow variant="h1" title={module.name}>
+              <HeadingRow title={module.name}>
                 <Button
                   variant="outlined"
                   startIcon={<InfoIcon />}
