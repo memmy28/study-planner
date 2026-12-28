@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import db from '../db.ts'
+import { deleteSemesterWithModules } from '../modules.ts'
 import { getUser, ownsStudyCourse } from '../users.ts'
 import { isValidDate } from '../validation.ts'
 
@@ -58,7 +59,7 @@ router.delete('/:id', (req, res) => {
     return res.status(404).json({ error: 'Semester nicht gefunden.' })
   }
 
-  db.prepare('DELETE FROM semester WHERE id = ?').run(req.params.id)
+  deleteSemesterWithModules(Number(req.params.id))
   res.json(getUser(req.user.id))
 })
 

@@ -9,6 +9,20 @@ fs.mkdirSync(path.dirname(dbPath), { recursive: true })
 
 const db = new Database(dbPath)
 
+const CREATE_GRADING_PART = `
+  CREATE TABLE IF NOT EXISTS grading_part (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    grade_id     INTEGER NOT NULL REFERENCES grade(id) ON DELETE CASCADE,
+    kind         TEXT    NOT NULL,
+    deadline     INTEGER NOT NULL DEFAULT 0,
+    date         TEXT,
+    start_time   TEXT,
+    end_time     TEXT,
+    room         TEXT    NOT NULL DEFAULT '',
+    partly_grade REAL
+  );
+`
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS study_courses (
     id   INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,6 +55,50 @@ db.exec(`
     study_course_id INTEGER NOT NULL REFERENCES study_courses(id) ON DELETE CASCADE,
     PRIMARY KEY (user_id, study_course_id)
   );
+
+  CREATE TABLE IF NOT EXISTS professor (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id            INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name               TEXT    NOT NULL,
+    mail               TEXT    NOT NULL DEFAULT '',
+    consultation_hours TEXT    NOT NULL DEFAULT ''
+  );
+
+  CREATE TABLE IF NOT EXISTS module (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name         TEXT    NOT NULL,
+    color        TEXT    NOT NULL,
+    status       TEXT    NOT NULL CHECK (status IN ('upcoming', 'ongoing', 'passed', 'aborted')),
+    professor_id INTEGER REFERENCES professor(id) ON DELETE SET NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS module_semester (
+    module_id   INTEGER NOT NULL REFERENCES module(id) ON DELETE CASCADE,
+    semester_id INTEGER NOT NULL REFERENCES semester(id) ON DELETE CASCADE,
+    PRIMARY KEY (module_id, semester_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS lecture (
+    id                     INTEGER PRIMARY KEY AUTOINCREMENT,
+    module_id              INTEGER NOT NULL REFERENCES module(id) ON DELETE CASCADE,
+    day                    TEXT    NOT NULL CHECK (day IN ('mo', 'di', 'mi', 'do', 'fr', 'sa', 'so')),
+    start_time             TEXT    NOT NULL,
+    end_time               TEXT    NOT NULL,
+    room                   TEXT    NOT NULL DEFAULT '',
+    interval               TEXT    NOT NULL DEFAULT 'weekly',
+    additional_information TEXT    NOT NULL DEFAULT ''
+  );
+
+  CREATE TABLE IF NOT EXISTS grade (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    module_id   INTEGER NOT NULL REFERENCES module(id) ON DELETE CASCADE,
+    status      TEXT    NOT NULL
+      CHECK (status IN ('not_finished', 'finished_but_not_graded', 'failed', 'passed')),
+    final_grade REAL
+  );
+
+  ${CREATE_GRADING_PART}
 
   CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT    PRIMARY KEY,
@@ -79,6 +137,43 @@ if (!hasColumn('tasks', 'study_course_id')) {
     UPDATE tasks SET study_course_id =
       (SELECT study_course_id FROM users WHERE users.id = tasks.user_id);
   `)
+}
+
+const gradingPartColumns = db.pragma('table_info(grading_part)') as {
+  name: string
+  notnull: number
+}[]
+if (gradingPartColumns.some(({ name, notnull }) => name === 'date' && notnull === 1)) {
+  db.transaction(() => {
+    db.exec(`
+      ALTER TABLE grading_part RENAME TO old_grading_part;
+      ${CREATE_GRADING_PART}
+      INSERT INTO grading_part SELECT * FROM old_grading_part;
+      DROP TABLE old_grading_part;
+    `)
+  })()
+}
+
+if (hasColumn('grade', 'lecture_id')) {
+  // Without this, dropping the old table would also delete all grading parts.
+  db.pragma('foreign_keys = OFF')
+  db.transaction(() => {
+    db.exec(`
+      CREATE TABLE new_grade (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        module_id   INTEGER NOT NULL REFERENCES module(id) ON DELETE CASCADE,
+        status      TEXT    NOT NULL
+          CHECK (status IN ('not_finished', 'finished_but_not_graded', 'failed', 'passed')),
+        final_grade REAL
+      );
+      INSERT INTO new_grade
+        SELECT grade.id, COALESCE(grade.module_id, lecture.module_id), status, final_grade
+        FROM grade LEFT JOIN lecture ON lecture.id = grade.lecture_id;
+      DROP TABLE grade;
+      ALTER TABLE new_grade RENAME TO grade;
+    `)
+  })()
+  db.pragma('foreign_keys = ON')
 }
 
 export default db

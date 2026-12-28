@@ -1,16 +1,16 @@
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import { Alert, Button, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import { createSemester, updateSemester } from '../api/semesters.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import type { Semester } from '../types.ts'
+import { useGoBack } from '../useGoBack.ts'
 
 export default function SemesterFormPage() {
   const { courseId, semesterId } = useParams()
   const { studyCourses } = useUser()
   const { updateUser } = useAuth()
-  const navigate = useNavigate()
-  const location = useLocation()
+  const goBack = useGoBack()
 
   const semester = studyCourses
     .flatMap((course) => course.semesters)
@@ -32,10 +32,6 @@ export default function SemesterFormPage() {
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm({ ...form, [event.target.name]: event.target.value })
-
-  // The key is "default" when this page was opened directly, so there is nothing to go back to.
-  const goBack = () =>
-    location.key === 'default' ? navigate('/module', { replace: true }) : navigate(-1)
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()

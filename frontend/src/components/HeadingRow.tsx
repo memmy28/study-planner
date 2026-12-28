@@ -4,10 +4,11 @@ import { Box, Typography } from '@mui/material'
 interface HeadingRowProps {
   variant: 'h1' | 'h2'
   title: string
+  badge?: ReactNode
   children: ReactNode
 }
 
-export default function HeadingRow({ variant, title, children }: HeadingRowProps) {
+export default function HeadingRow({ variant, title, badge, children }: HeadingRowProps) {
   return (
     <Box
       sx={{
@@ -18,7 +19,10 @@ export default function HeadingRow({ variant, title, children }: HeadingRowProps
         gap: 1.5,
       }}
     >
-      <Typography variant={variant}>{title}</Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Typography variant={variant}>{title}</Typography>
+        {badge}
+      </Box>
       {children}
     </Box>
   )

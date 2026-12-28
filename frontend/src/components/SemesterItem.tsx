@@ -5,15 +5,14 @@ import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { deleteSemester } from '../api/semesters.ts'
 import { formatDate, formatSemester } from '../format.ts'
 import type { Semester, User } from '../types.ts'
-import DeleteDialog from './DeleteDialog.tsx'
+import SemesterDeleteDialog from './SemesterDeleteDialog.tsx'
 
 interface SemesterItemProps {
   semester: Semester
-  courseName: string
   onSave: (action: () => Promise<User>) => Promise<boolean>
 }
 
-export default function SemesterItem({ semester, courseName, onSave }: SemesterItemProps) {
+export default function SemesterItem({ semester, onSave }: SemesterItemProps) {
   const [confirming, setConfirming] = useState(false)
   const name = formatSemester(semester)
 
@@ -30,15 +29,12 @@ export default function SemesterItem({ semester, courseName, onSave }: SemesterI
         <TrashIcon size={20} />
       </IconButton>
 
-      <DeleteDialog
+      <SemesterDeleteDialog
         open={confirming}
-        name={name}
+        semester={semester}
         onClose={() => setConfirming(false)}
         onDelete={() => onSave(() => deleteSemester(semester.id))}
-      >
-        Das Semester wird dauerhaft aus „{courseName}“ gelöscht. Das kannst du nicht rückgängig
-        machen.
-      </DeleteDialog>
+      />
     </ListItem>
   )
 }

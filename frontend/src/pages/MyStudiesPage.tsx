@@ -41,12 +41,7 @@ export default function MyStudiesPage() {
           <List disablePadding>
             <StudyCourseItem course={course} active={course.id === studyCourse?.id} onSave={save} />
             {course.semesters.map((semester) => (
-              <SemesterItem
-                key={semester.id}
-                semester={semester}
-                courseName={course.name}
-                onSave={save}
-              />
+              <SemesterItem key={semester.id} semester={semester} onSave={save} />
             ))}
             <ListItem sx={{ pl: 3 }}>
               <Button

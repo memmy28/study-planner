@@ -11,12 +11,20 @@ import {
 interface DeleteDialogProps {
   open: boolean
   name: string
+  disabled?: boolean
   children: ReactNode
   onClose: () => void
   onDelete: () => void
 }
 
-export default function DeleteDialog({ open, name, children, onClose, onDelete }: DeleteDialogProps) {
+export default function DeleteDialog({
+  open,
+  name,
+  disabled,
+  children,
+  onClose,
+  onDelete,
+}: DeleteDialogProps) {
   const titleId = useId()
 
   return (
@@ -34,6 +42,7 @@ export default function DeleteDialog({ open, name, children, onClose, onDelete }
         <Button
           color="error"
           variant="contained"
+          disabled={disabled}
           onClick={() => {
             onClose()
             onDelete()

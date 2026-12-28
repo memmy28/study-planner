@@ -1,14 +1,38 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { Box, Button, Divider, Typography } from '@mui/material'
+import { Alert, Button } from '@mui/material'
 import { CalendarPlusIcon, PlusIcon } from '@phosphor-icons/react'
-import { useUser } from '../auth/useAuth.ts'
+import { deleteModule, getModules } from '../api/modules.ts'
+import { deleteSemester } from '../api/semesters.ts'
+import { useAuth, useUser } from '../auth/useAuth.ts'
 import EmptyState from '../components/EmptyState.tsx'
 import HeadingRow from '../components/HeadingRow.tsx'
-import { formatSemester } from '../format.ts'
+import SemesterSection from '../components/SemesterSection.tsx'
+import type { Module } from '../types.ts'
 
 export default function ModulesPage() {
   const { studyCourse } = useUser()
+  const { updateUser } = useAuth()
+  const [modules, setModules] = useState<Module[] | null>(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    getModules()
+      .then(setModules)
+      .catch((err: Error) => setError(err.message))
+  }, [])
+
   if (!studyCourse) return null
+
+  async function save(action: () => Promise<void>) {
+    try {
+      await action()
+      setModules(await getModules())
+      setError('')
+    } catch (err) {
+      setError((err as Error).message)
+    }
+  }
 
   return (
     <>
@@ -23,25 +47,34 @@ export default function ModulesPage() {
         </Button>
       </HeadingRow>
 
+      {error && (
+        <Alert severity="error" sx={{ mt: 3 }}>
+          {error}
+        </Alert>
+      )}
+
       {studyCourse.semesters.length === 0 && (
         <EmptyState icon={CalendarPlusIcon}>
           Füge dein erstes Semester hinzu, um deine Module zu planen.
         </EmptyState>
       )}
 
-      {studyCourse.semesters.map((semester) => (
-        <Box component="section" key={semester.id} sx={{ mt: 4 }}>
-          <HeadingRow variant="h2" title={formatSemester(semester)}>
-            <Button disabled startIcon={<PlusIcon />}>
-              Neues Modul hinzufügen
-            </Button>
-          </HeadingRow>
-          <Divider sx={{ mt: 1, mb: 2 }} />
-          <Typography sx={{ color: 'text.secondary' }}>
-            Dieses Semester hat noch keine Module. Füge dein erstes hinzu.
-          </Typography>
-        </Box>
-      ))}
+      {modules &&
+        studyCourse.semesters.map((semester) => (
+          <SemesterSection
+            key={semester.id}
+            semester={semester}
+            modules={modules.filter(({ semesterIds }) => semesterIds.includes(semester.id))}
+            onDeleteSemester={() =>
+              save(async () => updateUser(await deleteSemester(semester.id)))
+            }
+            onDeleteModule={(id) =>
+              save(async () => {
+                await deleteModule(id)
+              })
+            }
+          />
+        ))}
     </>
   )
 }

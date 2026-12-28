@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { useAuth } from './auth/useAuth.ts'
 import Layout from './components/Layout.tsx'
 import LoginPage from './pages/LoginPage.tsx'
+import ModuleFormPage from './pages/ModuleFormPage.tsx'
 import ModulesPage from './pages/ModulesPage.tsx'
 import MyStudiesPage from './pages/MyStudiesPage.tsx'
 import OverviewPage from './pages/OverviewPage.tsx'
@@ -25,6 +26,8 @@ export default function App() {
             <Route path="todo" element={<TodoPage key={user.studyCourse.id} />} />
             <Route path="studium" element={<MyStudiesPage />} />
             <Route path="studium/:courseId/semester/neu" element={<SemesterFormPage />} />
+            <Route path="semester/:semesterId/modul/neu" element={<ModuleFormPage />} />
+            <Route path="modul/:moduleId" element={<ModuleFormPage />} />
             <Route path="semester/:semesterId" element={<SemesterFormPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>

@@ -62,11 +62,11 @@ Then open http://localhost:2400.
 In `backend/data/study-planner.db`, created the first time the backend starts.
 It is not committed to git. Delete the file to start with an empty database.
 
-Tables: `study_courses`, `semester` (each belongs to one study course), `users` (with their active study course), `user_study_courses` (which study courses a user has), `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course).
+Tables: `study_courses`, `semester` (each belongs to one study course), `users` (with their active study course), `user_study_courses` (which study courses a user has), `module`, `module_semester` (which semesters a module runs in), `professor`, `lecture`, `grade` (one attempt at a module), `grading_part`, `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course).
 
 ## API
 
-All `/api/user`, `/api/tasks`, `/api/semesters` and `/api/study-courses` routes need a login.
+All `/api/user`, `/api/tasks`, `/api/modules`, `/api/professors`, `/api/semesters` and `/api/study-courses` routes need a login.
 
 | Method | URL | What it does |
 | --- | --- | --- |
@@ -80,7 +80,13 @@ All `/api/user`, `/api/tasks`, `/api/semesters` and `/api/study-courses` routes 
 | DELETE | `/api/study-courses/:id` | Delete a study course without semesters, including its tasks |
 | POST | `/api/semesters` | Add a semester (`studyCourseId`, `kind`, `year`, `startDate`, `endDate`) |
 | PUT | `/api/semesters/:id` | Change a semester |
-| DELETE | `/api/semesters/:id` | Delete a semester |
+| DELETE | `/api/semesters/:id` | Delete a semester and the modules that only run in it |
+| GET | `/api/modules` | List modules with their lectures and grades |
+| POST | `/api/modules` | Add a module |
+| GET | `/api/modules/:id` | Get one module |
+| PUT | `/api/modules/:id` | Change a module |
+| DELETE | `/api/modules/:id` | Delete a module |
+| GET | `/api/professors` | List your professors |
 | GET | `/api/tasks` | List tasks of the active study course |
 | POST | `/api/tasks` | Create a task (`title`, `subject`, `dueDate`) |
 | PATCH | `/api/tasks/:id` | Change a task |
