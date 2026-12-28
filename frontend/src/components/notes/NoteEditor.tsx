@@ -11,6 +11,7 @@ import { hasDraft, keepDraft, loadNote, saveDraft } from '../../noteDrafts.ts'
 import type { Note, NoteFile } from '../../types.ts'
 import EditorToolbar from './EditorToolbar.tsx'
 import { editorSx } from './editorStyles.ts'
+import FileInsertButtons from './FileInsertButtons.tsx'
 import { createFileContent, fileNodes } from './fileNodes.ts'
 import { NoteUploadContext } from './noteUpload.ts'
 
@@ -25,9 +26,15 @@ const extensions = [
   Highlight.configure({ multicolor: true }),
   TaskList,
   TaskItem.configure({ nested: true }),
-  Placeholder.configure({ placeholder: 'Schreib etwas …' }),
+  Placeholder.configure({ placeholder: 'Füge Details hinzu …' }),
   ...fileNodes,
 ]
+
+const noteSx = { ...editorSx, minWidth: 0 }
+const detailsSx = {
+  ...noteSx,
+  '& .ProseMirror': { ...editorSx['& .ProseMirror'], pt: 1, pb: 0.5 },
+}
 
 interface NoteEditorProps {
   noteId: number
@@ -175,41 +182,41 @@ function LoadedNoteEditor({
 
   return (
     <NoteUploadContext value={uploadFiles}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: { xs: 2, sm: 3 }, pt: 2, pb: 1 }}>
-        {onTitleChange ? (
-          <InputBase
-            value={title}
-            onChange={(event) => changeTitle(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== 'Enter') return
-              event.preventDefault()
-              editor.commands.setTextSelection(0)
-              editor.view.focus()
-            }}
-            placeholder="Neue Notiz"
-            autoFocus={!note.title && !note.content}
-            inputProps={{ 'aria-label': 'Titel der Notiz' }}
-            sx={{ flex: 1, fontSize: 22, fontWeight: 700 }}
-          />
-        ) : (
-          <Typography sx={{ flex: 1, fontWeight: 600 }}>Details</Typography>
-        )}
-        <Typography
-          variant="body2"
-          role="status"
-          sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}
-        >
-          {uploading && 'Wird hochgeladen …'}
-          {!uploading && status === 'saving' && 'Speichert …'}
-          {!uploading && status === 'saved' && 'Gespeichert'}
-        </Typography>
-        {onDelete && (
-          <IconButton aria-label="Notiz löschen" onClick={onDelete}>
-            <TrashIcon size={20} />
-          </IconButton>
-        )}
-      </Box>
-      <EditorToolbar editor={editor} onInsertFiles={insertFiles} />
+      {onTitleChange && (
+        <>
+          <Box
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, px: { xs: 2, sm: 3 }, pt: 2, pb: 1 }}
+          >
+            <InputBase
+              value={title}
+              onChange={(event) => changeTitle(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter') return
+                event.preventDefault()
+                editor.commands.setTextSelection(0)
+                editor.view.focus()
+              }}
+              placeholder="Neue Notiz"
+              autoFocus={!note.title && !note.content}
+              inputProps={{ 'aria-label': 'Titel der Notiz' }}
+              sx={{ flex: 1, fontSize: 22, fontWeight: 700 }}
+            />
+            <Typography
+              variant="body2"
+              role="status"
+              sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}
+            >
+              {uploading && 'Wird hochgeladen …'}
+              {!uploading && status === 'saving' && 'Speichert …'}
+              {!uploading && status === 'saved' && 'Gespeichert'}
+            </Typography>
+            <IconButton aria-label="Notiz löschen" onClick={onDelete}>
+              <TrashIcon size={20} />
+            </IconButton>
+          </Box>
+          <EditorToolbar editor={editor} onInsertFiles={insertFiles} />
+        </>
+      )}
       {status === 'failed' && (
         <Alert
           severity="error"
@@ -227,8 +234,18 @@ function LoadedNoteEditor({
           {error}
         </Alert>
       )}
-      <Box sx={editorSx}>
-        <EditorContent editor={editor} />
+      <Box sx={{ flex: 1, display: 'flex' }}>
+        <Box sx={onTitleChange ? noteSx : detailsSx}>
+          <EditorContent editor={editor} />
+        </Box>
+        {!onTitleChange && (
+          <Box sx={{ display: 'flex', alignItems: 'center', alignSelf: 'flex-start', p: 1 }}>
+            <Typography variant="body2" role="status" sx={{ color: 'text.secondary' }}>
+              {uploading && 'Wird hochgeladen …'}
+            </Typography>
+            <FileInsertButtons onSelect={insertFiles} />
+          </Box>
+        )}
       </Box>
     </NoteUploadContext>
   )

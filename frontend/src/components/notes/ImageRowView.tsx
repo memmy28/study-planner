@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { Box, IconButton, Tooltip } from '@mui/material'
+import { Box, ButtonBase, IconButton, Tooltip } from '@mui/material'
 import { PlusIcon, XIcon } from '@phosphor-icons/react'
 import { getFileUrl } from '../../api/notes.ts'
 import type { FileReference } from './fileNodes.ts'
 import FileInputButton from './FileInputButton.tsx'
+import ImageDialog from './ImageDialog.tsx'
 import { useNoteUpload } from './noteUpload.ts'
 
 const overlayButtonSx = {
@@ -19,6 +21,8 @@ export default function ImageRowView({
 }: NodeViewProps) {
   const uploadFiles = useNoteUpload()
   const images = node.attrs.images as FileReference[]
+  const [enlarged, setEnlarged] = useState(images[0])
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   async function addImages(files: File[]) {
     const added = (await uploadFiles(files)).filter(({ kind }) => kind === 'image')
@@ -26,6 +30,11 @@ export default function ImageRowView({
     updateAttributes({
       images: [...images, ...added.map(({ id, name }) => ({ fileId: id, name }))],
     })
+  }
+
+  function enlarge(image: FileReference) {
+    setEnlarged(image)
+    setDialogOpen(true)
   }
 
   function removeImage(index: number) {
@@ -51,19 +60,37 @@ export default function ImageRowView({
         }}
       >
         {images.map(({ fileId, name }, index) => (
-          <Box key={fileId} sx={{ position: 'relative', flex: '1 1 0', minWidth: 80 }}>
-            <Box
-              component="img"
-              src={getFileUrl(fileId)}
-              alt={name}
-              draggable={false}
-              onLoad={({ currentTarget }) => {
-                // Growing by aspect ratio gives all images in a row the same height.
-                const { naturalWidth, naturalHeight, parentElement } = currentTarget
-                parentElement!.style.flexGrow = String(naturalWidth / naturalHeight || 1)
+          <Box
+            key={fileId}
+            className="image-frame"
+            sx={{ position: 'relative', flex: '1 1 0', minWidth: 80 }}
+          >
+            <ButtonBase
+              disableRipple
+              aria-label={`${name} vergrößern`}
+              onClick={() => enlarge({ fileId, name })}
+              sx={{
+                display: 'block',
+                width: '100%',
+                borderRadius: 1,
+                cursor: 'zoom-in',
+                '&.Mui-focusVisible': { outline: '2px solid', outlineColor: 'primary.main' },
               }}
-              sx={{ display: 'block', width: '100%', borderRadius: 1 }}
-            />
+            >
+              <Box
+                component="img"
+                src={getFileUrl(fileId)}
+                alt={name}
+                draggable={false}
+                onLoad={({ currentTarget }) => {
+                  // Growing by aspect ratio gives all images in a row the same height.
+                  const { naturalWidth, naturalHeight } = currentTarget
+                  const frame = currentTarget.closest<HTMLElement>('.image-frame')!
+                  frame.style.flexGrow = String(naturalWidth / naturalHeight || 1)
+                }}
+                sx={{ display: 'block', width: '100%', borderRadius: 1 }}
+              />
+            </ButtonBase>
             <Tooltip title="Bild aus der Notiz entfernen">
               <IconButton
                 className="image-action"
@@ -89,6 +116,9 @@ export default function ImageRowView({
           </FileInputButton>
         </Box>
       </Box>
+      {enlarged && (
+        <ImageDialog image={enlarged} open={dialogOpen} onClose={() => setDialogOpen(false)} />
+      )}
     </NodeViewWrapper>
   )
 }

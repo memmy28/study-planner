@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import { Button, IconButton, Stack, Tooltip } from '@mui/material'
 import { PlusIcon, StarIcon } from '@phosphor-icons/react'
 import type { NewTask } from '../api/tasks.ts'
+import type { ModuleGroup } from '../useModuleGroups.ts'
 import FormField from './FormField.tsx'
 import ModuleSelect from './ModuleSelect.tsx'
 
@@ -14,12 +15,13 @@ interface TaskFormState {
 
 const emptyForm: TaskFormState = { title: '', moduleId: null, dueDate: '', important: false }
 
-interface TaskFormProps {
+export interface TaskFormProps {
   moduleId?: number
+  moduleGroups?: ModuleGroup[]
   onSubmit: (task: NewTask) => Promise<boolean>
 }
 
-export default function TaskForm({ moduleId, onSubmit }: TaskFormProps) {
+export default function TaskForm({ moduleId, moduleGroups, onSubmit }: TaskFormProps) {
   const [form, setForm] = useState(emptyForm)
 
   const update = (changes: Partial<TaskFormState>) => setForm({ ...form, ...changes })
@@ -50,8 +52,9 @@ export default function TaskForm({ moduleId, onSubmit }: TaskFormProps) {
         required
         sx={{ flex: { sm: '2 1 220px' } }}
       />
-      {moduleId === undefined && (
+      {moduleGroups && (
         <ModuleSelect
+          groups={moduleGroups}
           value={form.moduleId}
           onChange={(selectedId) => update({ moduleId: selectedId })}
           sx={{ flex: { sm: '1 1 140px' } }}

@@ -2,7 +2,7 @@ import type { SxProps, Theme } from '@mui/material/styles'
 
 const codeFont = 'ui-monospace, SFMono-Regular, Consolas, monospace'
 
-export const editorSx: SxProps<Theme> = {
+export const editorSx = {
   flex: 1,
   display: 'flex',
   flexDirection: 'column',
@@ -52,4 +52,4 @@ export const editorSx: SxProps<Theme> = {
     height: 0,
     pointerEvents: 'none',
   },
-}
+} satisfies SxProps<Theme>

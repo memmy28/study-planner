@@ -5,6 +5,8 @@ import type { Task } from './types.ts'
 
 export function useTasks(moduleId: number | null) {
   const [tasks, setTasks] = useState<Task[] | null>(null)
+  // Typed details are saved with a delay, so reloaded tasks may not know about them yet.
+  const [detailChanges, setDetailChanges] = useState<Record<number, boolean>>({})
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -27,14 +29,23 @@ export function useTasks(moduleId: number | null) {
   }
 
   return {
-    tasks,
+    tasks:
+      tasks &&
+      tasks.map((task) => ({ ...task, hasDetails: detailChanges[task.id] ?? task.hasDetails })),
     error,
+    setHasDetails: ({ id }: Task, hasDetails: boolean) =>
+      setDetailChanges((changes) =>
+        changes[id] === hasDetails ? changes : { ...changes, [id]: hasDetails },
+      ),
     addTask: (task: NewTask) => save(() => createTask(task)),
     toggleTask: ({ id, done }: Task) => save(() => updateTask(id, { done: !done })),
-    removeTask: ({ id, detailsId }: Task) =>
+    renameTask: ({ id }: Task, title: string) => save(() => updateTask(id, { title })),
+    removeTasks: (removed: Task[]) =>
       save(async () => {
-        await deleteTask(id)
-        discardDraft(detailsId)
+        for (const { id, detailsId } of removed) {
+          await deleteTask(id)
+          discardDraft(detailsId)
+        }
       }),
   }
 }

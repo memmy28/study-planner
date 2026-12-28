@@ -7,17 +7,15 @@ import {
   CodeBlockIcon,
   CodeIcon,
   HighlighterIcon,
-  ImageIcon,
   ListBulletsIcon,
   ListChecksIcon,
   ListNumbersIcon,
-  PaperclipIcon,
   TextBIcon,
   TextItalicIcon,
   TextStrikethroughIcon,
   TextUnderlineIcon,
 } from '@phosphor-icons/react'
-import FileInputButton from './FileInputButton.tsx'
+import FileInsertButtons from './FileInsertButtons.tsx'
 
 const HEADING_LEVELS = [1, 2, 3] as const
 
@@ -221,17 +219,7 @@ export default function EditorToolbar({ editor, onInsertFiles }: EditorToolbarPr
         <CodeBlockIcon />
       </ToolButton>
       <ToolDivider />
-      <FileInputButton
-        label="Bilder einfügen"
-        accept="image/*"
-        size="small"
-        onSelect={onInsertFiles}
-      >
-        <ImageIcon />
-      </FileInputButton>
-      <FileInputButton label="Dokument einfügen" size="small" onSelect={onInsertFiles}>
-        <PaperclipIcon />
-      </FileInputButton>
+      <FileInsertButtons onSelect={onInsertFiles} />
       <ToolDivider />
       <ToolButton
         label="Rückgängig"

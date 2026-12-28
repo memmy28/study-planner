@@ -10,10 +10,12 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material'
-import { CaretDownIcon, NoteIcon, StarIcon, TrashIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, NoteIcon, PlusIcon, StarIcon, TrashIcon } from '@phosphor-icons/react'
 import { getModuleColors } from '../color.ts'
 import { formatDate } from '../format.ts'
 import type { Task } from '../types.ts'
+import DeleteDialog from './DeleteDialog.tsx'
+import TaskTitle from './TaskTitle.tsx'
 
 const NoteEditor = lazy(() => import('./notes/NoteEditor.tsx'))
 
@@ -22,12 +24,22 @@ interface TaskItemProps {
   divider: boolean
   showModule?: boolean
   onToggle: () => void
+  onRename: (title: string) => Promise<boolean>
   onDelete: () => void
+  onDetailsChange: (hasDetails: boolean) => void
 }
 
-export default function TaskItem({ task, divider, showModule, onToggle, onDelete }: TaskItemProps) {
+export default function TaskItem({
+  task,
+  divider,
+  showModule,
+  onToggle,
+  onRename,
+  onDelete,
+  onDetailsChange,
+}: TaskItemProps) {
   const [open, setOpen] = useState(false)
-  const [hasDetails, setHasDetails] = useState(task.hasDetails)
+  const [confirming, setConfirming] = useState(false)
   const detailsId = `task-details-${task.id}`
 
   return (
@@ -38,17 +50,28 @@ export default function TaskItem({ task, divider, showModule, onToggle, onDelete
         secondaryAction={
           <>
             <IconButton
-              aria-label={`Details zu ${task.title}`}
+              aria-label={`Details zu ${task.title}${task.hasDetails ? '' : ' hinzufügen'}`}
               aria-expanded={open}
               aria-controls={open ? detailsId : undefined}
               onClick={() => setOpen(!open)}
             >
-              <CaretDownIcon
-                size={20}
-                style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
-              />
+              {task.hasDetails || open ? (
+                <CaretDownIcon
+                  size={20}
+                  style={{
+                    transform: open ? 'rotate(180deg)' : 'none',
+                    transition: 'transform 0.2s',
+                  }}
+                />
+              ) : (
+                <PlusIcon size={20} />
+              )}
             </IconButton>
-            <IconButton edge="end" aria-label={`${task.title} löschen`} onClick={onDelete}>
+            <IconButton
+              edge="end"
+              aria-label={`${task.title} löschen`}
+              onClick={() => setConfirming(true)}
+            >
               <TrashIcon size={20} />
             </IconButton>
           </>
@@ -74,12 +97,7 @@ export default function TaskItem({ task, divider, showModule, onToggle, onDelete
             opacity: task.done ? 0.6 : 1,
           }}
         >
-          <Box
-            component="span"
-            sx={{ minWidth: 0, textDecoration: task.done ? 'line-through' : 'none' }}
-          >
-            {task.title}
-          </Box>
+          <TaskTitle task={task} onRename={onRename} />
           {task.dueDate && (
             <Box component="span" sx={{ color: 'text.secondary' }}>
               {formatDate(task.dueDate)}
@@ -90,7 +108,7 @@ export default function TaskItem({ task, divider, showModule, onToggle, onDelete
               <StarIcon size={18} weight="fill" role="img" aria-label="Wichtig" />
             </Box>
           )}
-          {hasDetails && (
+          {task.hasDetails && (
             <Box component="span" sx={{ display: 'flex', color: 'text.secondary' }}>
               <NoteIcon size={18} role="img" aria-label="Hat Details" />
             </Box>
@@ -115,15 +133,31 @@ export default function TaskItem({ task, divider, showModule, onToggle, onDelete
         </ListItemText>
       </ListItem>
       <Collapse id={detailsId} in={open} unmountOnExit>
-        <Box sx={{ minHeight: 200, borderTop: 1, borderColor: 'divider' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            borderTop: 1,
+            borderColor: 'divider',
+          }}
+        >
           <Suspense>
             <NoteEditor
               noteId={task.detailsId}
-              onEmptyChange={(empty) => setHasDetails(!empty)}
+              onEmptyChange={(empty) => onDetailsChange(!empty)}
             />
           </Suspense>
         </Box>
       </Collapse>
+      <DeleteDialog
+        open={confirming}
+        name={task.title}
+        onClose={() => setConfirming(false)}
+        onDelete={onDelete}
+      >
+        Das ToDo wird {task.hasDetails && 'mit allen Details und Dateien '}dauerhaft gelöscht. Das
+        kannst du nicht rückgängig machen.
+      </DeleteDialog>
     </Box>
   )
 }
