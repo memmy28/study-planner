@@ -2,7 +2,6 @@ import { useId, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import {
   Alert,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -13,6 +12,7 @@ import {
 import type { SemesterInput } from '../api/semesters.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import type { Semester, User } from '../types.ts'
+import CloudDialog from './CloudDialog.tsx'
 
 interface SemesterDialogProps {
   semester?: Semester
@@ -50,7 +50,7 @@ export default function SemesterDialog({ semester, onSave, onClose }: SemesterDi
   }
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="xs" aria-labelledby={titleId}>
+    <CloudDialog open onClose={onClose} aria-labelledby={titleId}>
       <form onSubmit={handleSubmit}>
         <DialogTitle id={titleId}>
           {semester ? 'Semester bearbeiten' : 'Neues Semester'}
@@ -123,6 +123,6 @@ export default function SemesterDialog({ semester, onSave, onClose }: SemesterDi
           </Button>
         </DialogActions>
       </form>
-    </Dialog>
+    </CloudDialog>
   )
 }

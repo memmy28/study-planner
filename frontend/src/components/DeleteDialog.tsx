@@ -1,13 +1,13 @@
 import { useId, type ReactNode } from 'react'
 import {
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogContentText,
   DialogTitle,
   type SxProps,
 } from '@mui/material'
+import CloudDialog from './CloudDialog.tsx'
 
 interface DeleteDialogProps {
   open: boolean
@@ -31,7 +31,7 @@ export default function DeleteDialog({
   const titleId = useId()
 
   return (
-    <Dialog open={open} onClose={onClose} sx={sx} aria-labelledby={titleId}>
+    <CloudDialog open={open} onClose={onClose} sx={sx} aria-labelledby={titleId}>
       <DialogTitle id={titleId} sx={{ overflowWrap: 'anywhere' }}>
         {name} löschen?
       </DialogTitle>
@@ -54,6 +54,6 @@ export default function DeleteDialog({
           Löschen
         </Button>
       </DialogActions>
-    </Dialog>
+    </CloudDialog>
   )
 }

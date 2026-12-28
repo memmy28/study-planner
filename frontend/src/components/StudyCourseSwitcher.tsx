@@ -15,7 +15,7 @@ import { CaretDownIcon, GearSixIcon } from '@phosphor-icons/react'
 import { activateStudyCourse } from '../api/studyCourses.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import { formatPossessive } from '../format.ts'
-import CloudMenuSurface from './CloudMenuSurface.tsx'
+import CloudSurface from './CloudSurface.tsx'
 import StarIcon from './StarIcon.tsx'
 import { CLOUD_PADDING } from './cloudPath.ts'
 
@@ -96,7 +96,7 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
         onClose={closeMenu}
         slotProps={{
           paper: {
-            component: CloudMenuSurface,
+            component: CloudSurface,
             sx: {
               display: 'flex',
               flexDirection: 'column',

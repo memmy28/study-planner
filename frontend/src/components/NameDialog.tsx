@@ -1,5 +1,6 @@
 import { useId, useState, type SubmitEvent } from 'react'
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material'
+import { Button, DialogActions, DialogContent, DialogTitle } from '@mui/material'
+import CloudDialog from './CloudDialog.tsx'
 import FormField from './FormField.tsx'
 
 interface NameDialogProps {
@@ -25,7 +26,7 @@ export default function NameDialog({
   }
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="xs" aria-labelledby={titleId}>
+    <CloudDialog open onClose={onClose} aria-labelledby={titleId}>
       <form onSubmit={handleSubmit}>
         <DialogTitle id={titleId}>{title}</DialogTitle>
         <DialogContent>
@@ -38,6 +39,6 @@ export default function NameDialog({
           </Button>
         </DialogActions>
       </form>
-    </Dialog>
+    </CloudDialog>
   )
 }

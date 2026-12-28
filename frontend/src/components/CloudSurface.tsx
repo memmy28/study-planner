@@ -11,11 +11,11 @@ const outlineSx = {
   pointerEvents: 'none',
 } as const
 
-interface CloudMenuSurfaceProps extends HTMLAttributes<HTMLDivElement> {
+interface CloudSurfaceProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>
 }
 
-export default function CloudMenuSurface({ ref, children, ...props }: CloudMenuSurfaceProps) {
+export default function CloudSurface({ ref, children, ...props }: CloudSurfaceProps) {
   const surface = useRef<HTMLDivElement>(null)
   const forkedRef = useForkRef(ref, surface)
   const [path, setPath] = useState('')
