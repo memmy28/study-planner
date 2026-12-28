@@ -11,7 +11,7 @@ import {
   MenuItem,
   Typography,
 } from '@mui/material'
-import { CaretDownIcon, CheckIcon, GearSixIcon, NotebookIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, CheckIcon, GearSixIcon, NotebookIcon, StarIcon } from '@phosphor-icons/react'
 import { activateStudyCourse } from '../api/studyCourses.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import { formatPossessive } from '../format.ts'
@@ -45,6 +45,7 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
   return (
     <>
       <ButtonBase
+        disableRipple
         disabled={!studyCourse}
         aria-haspopup="menu"
         aria-expanded={Boolean(anchor)}
@@ -54,13 +55,24 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
           px: 1,
           py: 1,
           mb: 1,
-          borderRadius: 1,
           textAlign: 'left',
-          '&:hover, &.Mui-focusVisible': { bgcolor: 'action.hover' },
+          '& .logo, & .logo-star': {
+            transition: 'rotate 250ms, scale 250ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+            '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+          },
+          '& .logo-star': { scale: '0' },
+          '&:hover .logo, &.Mui-focusVisible .logo': { rotate: '-8deg' },
+          '&:hover .logo-star, &.Mui-focusVisible .logo-star': { scale: '1' },
+          '&.Mui-focusVisible .MuiTypography-root': {
+            textDecoration: 'underline',
+            textUnderlineOffset: 4,
+          },
         }}
       >
         <Box
+          className="logo"
           sx={{
+            position: 'relative',
             display: 'grid',
             placeItems: 'center',
             flexShrink: 0,
@@ -72,6 +84,20 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
           }}
         >
           <NotebookIcon size={22} weight="fill" />
+          <Box
+            className="logo-star"
+            aria-hidden
+            sx={{
+              position: 'absolute',
+              top: -9,
+              right: -9,
+              display: 'flex',
+              color: 'primary.main',
+              '& path': { stroke: (theme) => theme.vars.palette.sidebar, strokeWidth: 20 },
+            }}
+          >
+            <StarIcon size={20} weight="fill" />
+          </Box>
         </Box>
         <Typography
           variant="h2"

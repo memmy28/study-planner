@@ -1,4 +1,4 @@
-import { useState, type ElementType } from 'react'
+import { useState, type ElementType, type MouseEvent } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import {
   Alert,
@@ -11,6 +11,7 @@ import {
   ListItemText,
   Snackbar,
 } from '@mui/material'
+import type { SxProps, Theme } from '@mui/material/styles'
 import {
   BooksIcon,
   CheckSquareIcon,
@@ -18,6 +19,7 @@ import {
   GraduationCapIcon,
   HouseIcon,
   SignOutIcon,
+  StarIcon,
   type Icon as IconType,
 } from '@phosphor-icons/react'
 import { useAuth, useUser } from '../auth/useAuth.ts'
@@ -37,22 +39,93 @@ type SidebarItemProps = ListItemButtonProps<
   { label: string; icon: IconType; component?: ElementType }
 >
 
+const smallStars = [
+  { size: 13, top: -9, left: 0, rotate: -14 },
+  { size: 8, top: 6, left: 13, rotate: 20 },
+  { size: 10, top: -6, left: 26, rotate: 8 },
+]
+
+const randomOffset = (max: number) => (Math.random() * 2 - 1) * max
+
+const createStarStyles = (maxAngle = 0, maxShift = 0) => ({
+  big: { rotate: `${-10 + randomOffset(maxAngle)}deg` },
+  small: smallStars.map(({ rotate }) => ({
+    rotate: `${rotate + randomOffset(maxAngle * 2)}deg`,
+    translate: `${randomOffset(maxShift)}px ${randomOffset(maxShift)}px`,
+  })),
+})
+
+const starItemSx: SxProps<Theme> = {
+  py: 0.5,
+  '&, &:hover, &.Mui-focusVisible': { bgcolor: 'transparent' },
+  '& .MuiListItemIcon-root': {
+    position: 'relative',
+    minWidth: 37,
+    color: 'primary.main',
+    '& svg': { position: 'relative' },
+  },
+  '& .MuiListItemText-root': { flex: 'none' },
+  '& .star, & .small-star': {
+    color: 'primary.main',
+    opacity: 0,
+    scale: '0',
+    transition:
+      'scale 250ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 150ms, rotate 250ms, translate 250ms',
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
+  '&:hover .star, &.Mui-focusVisible .star': { opacity: 0.3, scale: '1' },
+  '&:hover .small-star, &.Mui-focusVisible .small-star, &.active .small-star': {
+    opacity: 1,
+    scale: '1',
+  },
+  '&.active .star': { opacity: 1, scale: '1' },
+  '&.active .MuiListItemIcon-root': { color: 'primary.contrastText' },
+  '&.Mui-focusVisible .MuiListItemText-primary': {
+    textDecoration: 'underline',
+    textUnderlineOffset: 4,
+  },
+}
+
 function SidebarItem({ label, icon: Icon, ...buttonProps }: SidebarItemProps) {
+  const [starStyles, setStarStyles] = useState(() => createStarStyles())
+
+  function shuffleStars(event: MouseEvent<HTMLElement>) {
+    const isCurrentPage = event.currentTarget.classList.contains('active')
+    if (!isCurrentPage) setStarStyles(createStarStyles(18, 3))
+  }
+
   return (
     <ListItem disablePadding>
       <ListItemButton
         {...buttonProps}
-        sx={{
-          borderRadius: 1,
-          py: 0.5,
-          '& .MuiListItemIcon-root': { minWidth: 32, color: 'primary.main' },
-          '&.active': { bgcolor: 'action.selected' },
-        }}
+        disableRipple
+        onMouseEnter={shuffleStars}
+        sx={starItemSx}
       >
         <ListItemIcon>
+          <Box
+            className="star"
+            aria-hidden
+            style={starStyles.big}
+            sx={{ position: 'absolute', top: -17, left: -17, display: 'flex' }}
+          >
+            <StarIcon size={54} weight="fill" />
+          </Box>
           <Icon size={20} />
         </ListItemIcon>
         <ListItemText primary={label} slotProps={{ primary: { sx: { fontSize: 15 } } }} />
+        <Box aria-hidden sx={{ position: 'relative', ml: 1.25 }}>
+          {smallStars.map(({ size, top, left }, index) => (
+            <Box
+              key={left}
+              className="small-star"
+              style={starStyles.small[index]}
+              sx={{ position: 'absolute', top, left, display: 'flex' }}
+            >
+              <StarIcon size={size} weight="fill" />
+            </Box>
+          ))}
+        </Box>
       </ListItemButton>
     </ListItem>
   )
@@ -83,7 +156,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     >
       <StudyCourseSwitcher onNavigate={onNavigate} onError={setError} />
 
-      <List disablePadding>
+      <List disablePadding sx={{ display: 'grid', gap: 1 }}>
         {(user.studyCourse ? mainLinks : setupLinks).map((link) => (
           <SidebarItem
             key={link.to}
@@ -94,7 +167,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </List>
 
-      <List disablePadding sx={{ mt: 'auto' }}>
+      <List disablePadding sx={{ display: 'grid', gap: 1, mt: 'auto' }}>
         {user.studyCourse && (
           <SidebarItem
             label="Mein Studium"
