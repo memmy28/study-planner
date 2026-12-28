@@ -5,6 +5,7 @@ import { ListIcon } from '@phosphor-icons/react'
 import { CLOUD_EDGE_WIDTH, SIDEBAR_WIDTH } from '../layout.ts'
 import CloudEdge from './CloudEdge.tsx'
 import Sidebar from './Sidebar.tsx'
+import StarIcon from './StarIcon.tsx'
 
 const drawerSx = {
   width: SIDEBAR_WIDTH,
@@ -25,6 +26,22 @@ export default function Layout() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      <Box
+        aria-hidden
+        sx={{
+          position: 'fixed',
+          top: '-24vmin',
+          right: '-30vmin',
+          zIndex: -1,
+          display: 'flex',
+          rotate: '20deg',
+          // Weaker than the cards, so that they stay visible in front of the star.
+          color: (theme) =>
+            `color-mix(in srgb, ${theme.vars.palette.background.paper} 60%, ${theme.vars.palette.background.default})`,
+        }}
+      >
+        <StarIcon size="110vmin" />
+      </Box>
       <Drawer variant="permanent" sx={{ ...drawerSx, display: { xs: 'none', md: 'block' } }}>
         <Sidebar />
         <CloudEdge />
