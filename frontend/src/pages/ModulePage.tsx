@@ -1,22 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Alert,
-  Box,
-  Button,
-  Stack,
-  Typography,
-} from '@mui/material'
-import { ArrowLeftIcon, CaretDownIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
+import { Alert, Box, Button, Paper, Stack } from '@mui/material'
+import { ArrowLeftIcon, InfoIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { deleteModule, getModule, updateModuleStatus } from '../api/modules.ts'
 import HeadingRow from '../components/HeadingRow.tsx'
 import ModuleDeleteDialog from '../components/ModuleDeleteDialog.tsx'
 import ModuleInfo from '../components/ModuleInfo.tsx'
 import ModuleStatusMenu from '../components/ModuleStatusMenu.tsx'
-import ModuleTasks from '../components/ModuleTasks.tsx'
 import NoteSections from '../components/notes/NoteSections.tsx'
 import type { Module, ModuleStatus } from '../types.ts'
 import { useGoBack } from '../useGoBack.ts'
@@ -26,6 +16,7 @@ export default function ModulePage() {
   const navigate = useNavigate()
   const goBack = useGoBack()
   const [module, setModule] = useState<Module | null>(null)
+  const [showDetails, setShowDetails] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState('')
 
@@ -63,13 +54,22 @@ export default function ModulePage() {
       >
         Zurück
       </Button>
-      <Stack spacing={3}>
+      <Stack useFlexGap spacing={3}>
         {error && <Alert severity="error">{error}</Alert>}
         {module && (
           <>
             <Box>
               <HeadingRow variant="h1" title={module.name}>
-                <Stack direction="row" spacing={1}>
+                <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
+                  <Button
+                    variant="outlined"
+                    startIcon={<InfoIcon />}
+                    aria-expanded={showDetails}
+                    aria-controls={showDetails ? 'module-details' : undefined}
+                    onClick={() => setShowDetails(!showDetails)}
+                  >
+                    {showDetails ? 'Details ausblenden' : 'Details anzeigen'}
+                  </Button>
                   <Button
                     variant="outlined"
                     startIcon={<PencilSimpleIcon />}
@@ -92,26 +92,13 @@ export default function ModulePage() {
               </Box>
             </Box>
 
-            <Accordion
-              disableGutters
-              sx={{
-                borderLeft: `4px solid ${module.color}`,
-                borderRadius: 1,
-                '&::before': { display: 'none' },
-              }}
-            >
-              <AccordionSummary expandIcon={<CaretDownIcon />}>
-                <Typography component="span" sx={{ fontWeight: 600 }}>
-                  Allgemeine Infos
-                </Typography>
-              </AccordionSummary>
-              <AccordionDetails>
+            {showDetails && (
+              <Paper id="module-details" sx={{ p: 2, borderLeft: `4px solid ${module.color}` }}>
                 <ModuleInfo module={module} detailed />
-              </AccordionDetails>
-            </Accordion>
+              </Paper>
+            )}
 
-            <ModuleTasks key={`tasks-${moduleId}`} moduleId={moduleId} />
-            <NoteSections key={`notes-${moduleId}`} moduleId={moduleId} />
+            <NoteSections key={moduleId} moduleId={moduleId} />
 
             <ModuleDeleteDialog
               open={confirming}

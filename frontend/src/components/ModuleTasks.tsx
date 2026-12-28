@@ -10,10 +10,7 @@ export default function ModuleTasks({ moduleId }: { moduleId: number }) {
   const [adding, setAdding] = useState(false)
 
   return (
-    <Box component="section" aria-label="ToDo-Liste">
-      <Typography variant="h2" sx={{ mb: 2 }}>
-        ToDo-Liste
-      </Typography>
+    <>
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
@@ -41,6 +38,6 @@ export default function ModuleTasks({ moduleId }: { moduleId: number }) {
           </Button>
         )}
       </Box>
-    </Box>
+    </>
   )
 }

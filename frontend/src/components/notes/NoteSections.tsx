@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Alert, Box, Button, IconButton, Tab, Tabs, Typography } from '@mui/material'
-import { PencilSimpleIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
+import {
+  Alert,
+  Box,
+  Button,
+  GlobalStyles,
+  IconButton,
+  Tab,
+  Tabs,
+  Tooltip,
+} from '@mui/material'
+import { ArrowsInIcon, ArrowsOutIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
 import {
   createNote,
   createNoteSection,
@@ -11,17 +20,22 @@ import {
   getNoteSections,
   renameNoteSection,
 } from '../../api/notes.ts'
+import { SIDEBAR_WIDTH } from '../../layout.ts'
 import { discardDraft, waitForSaves } from '../../noteDrafts.ts'
 import type { NoteSection, NoteSummary } from '../../types.ts'
 import DeleteDialog from '../DeleteDialog.tsx'
+import ModuleTasks from '../ModuleTasks.tsx'
 import NoteSectionDialog from './NoteSectionDialog.tsx'
 import NotesPanel from './NotesPanel.tsx'
+
+const TASKS = 'todo'
 
 type OpenDialog = 'add' | 'rename' | 'delete' | null
 
 export default function NoteSections({ moduleId }: { moduleId: number }) {
   const [sections, setSections] = useState<NoteSection[] | null>(null)
   const [dialog, setDialog] = useState<OpenDialog>(null)
+  const [fullPage, setFullPage] = useState(false)
   const [error, setError] = useState('')
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -32,12 +46,26 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
       .catch((err: Error) => setError(err.message))
   }, [moduleId])
 
+  useEffect(() => {
+    if (!fullPage) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFullPage(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [fullPage])
+
   if (!sections) return error && <Alert severity="error">{error}</Alert>
 
-  const sectionId = Number(searchParams.get('bereich'))
-  const section = sections.find(({ id }) => id === sectionId) ?? sections[0]
+  const tabParam = searchParams.get('bereich')
+  const section =
+    tabParam === TASKS
+      ? undefined
+      : (sections.find(({ id }) => String(id) === tabParam) ?? sections.at(0))
+  const activeTab = section?.id ?? TASKS
+  const tabs = [...sections, { id: TASKS, name: 'ToDo-Liste' }]
 
-  const open = (bereich: number, notiz?: string) =>
+  const open = (bereich: number | typeof TASKS, notiz?: string) =>
     setSearchParams(
       { bereich: String(bereich), ...(notiz && { notiz }) },
       { replace: true, preventScrollReset: true },
@@ -72,12 +100,14 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
 
   const renameSection = (name: string) =>
     run(async () => {
+      if (!section) return
       await renameNoteSection(section.id, name)
       updateSection(section.id, (item) => ({ ...item, name }))
     })
 
   const removeSection = () =>
     run(async () => {
+      if (!section) return
       await deleteNoteSection(section.id)
       for (const { id } of section.notes) discardDraft(id)
       setSections((current) => current!.filter(({ id }) => id !== section.id))
@@ -85,6 +115,7 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
 
   const addNote = () =>
     run(async () => {
+      if (!section) return
       const created = await createNote(section.id)
       updateSection(section.id, (item) => ({ ...item, notes: [...item.notes, created] }))
       open(section.id, String(created.id))
@@ -92,6 +123,7 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
 
   const removeNote = (noteId: number) =>
     run(async () => {
+      if (!section) return
       await deleteNote(noteId)
       discardDraft(noteId)
       updateSection(section.id, (item) => ({
@@ -110,105 +142,108 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
       }))
     })
 
-  const sectionActions = section && (
-    <>
-      <IconButton
-        aria-label={`Notizbereich ${section.name} umbenennen`}
-        onClick={() => setDialog('rename')}
-        sx={{ ml: 'auto' }}
-      >
-        <PencilSimpleIcon size={20} />
-      </IconButton>
-      <IconButton
-        aria-label={`Notizbereich ${section.name} löschen`}
-        onClick={() => setDialog('delete')}
-      >
-        <TrashIcon size={20} />
-      </IconButton>
-    </>
-  )
-  const addButton = (
-    <IconButton aria-label="Notizbereich hinzufügen" onClick={() => setDialog('add')}>
-      <PlusIcon size={20} />
-    </IconButton>
-  )
-
   return (
-    <Box component="section" aria-label="Notizen">
+    <Box
+      component="section"
+      aria-label="Notizen und ToDos"
+      sx={
+        fullPage
+          ? {
+              position: 'fixed',
+              inset: 0,
+              left: { md: SIDEBAR_WIDTH },
+              zIndex: 'appBar',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'auto',
+              p: { xs: 2, sm: 3 },
+              bgcolor: 'background.default',
+            }
+          : undefined
+      }
+    >
+      {fullPage && <GlobalStyles styles={{ body: { overflow: 'hidden' } }} />}
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
           {error}
         </Alert>
       )}
 
-      {sections.length === 0 && (
-        <>
-          <Typography variant="h2" sx={{ mb: 2 }}>
-            Notizen
-          </Typography>
-          <Typography sx={{ color: 'text.secondary', mb: 2 }}>
-            Lege einen Notizbereich an, zum Beispiel „Vorlesung“ oder „Übung“.
-          </Typography>
-          <Button variant="outlined" startIcon={<PlusIcon />} onClick={() => setDialog('add')}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.5,
+          mb: 3,
+          borderBottom: 1,
+          borderColor: 'divider',
+        }}
+      >
+        <Tabs
+          value={activeTab}
+          onChange={(_event, tab: number | typeof TASKS) => open(tab)}
+          variant="scrollable"
+          aria-label="Notizbereiche und ToDo-Liste"
+        >
+          {tabs.map(({ id, name }) => (
+            <Tab
+              key={id}
+              value={id}
+              label={name}
+              id={`module-tab-${id}`}
+              aria-controls={id === activeTab ? `module-tabpanel-${id}` : undefined}
+              sx={{ textTransform: 'none', fontSize: 16, fontWeight: 600 }}
+            />
+          ))}
+        </Tabs>
+        {sections.length === 0 ? (
+          <Button startIcon={<PlusIcon />} onClick={() => setDialog('add')}>
             Notizbereich hinzufügen
           </Button>
-        </>
-      )}
-
-      {sections.length === 1 && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2 }}>
-          <Typography variant="h2" sx={{ overflowWrap: 'anywhere', minWidth: 0 }}>
-            {section.name}
-          </Typography>
-          {addButton}
-          {sectionActions}
+        ) : (
+          <IconButton aria-label="Notizbereich hinzufügen" onClick={() => setDialog('add')}>
+            <PlusIcon size={20} />
+          </IconButton>
+        )}
+        <Box sx={{ display: 'flex', ml: 'auto' }}>
+          {section && (
+            <>
+              <IconButton
+                aria-label={`Notizbereich ${section.name} umbenennen`}
+                onClick={() => setDialog('rename')}
+              >
+                <PencilSimpleIcon size={20} />
+              </IconButton>
+              <IconButton
+                aria-label={`Notizbereich ${section.name} löschen`}
+                onClick={() => setDialog('delete')}
+              >
+                <TrashIcon size={20} />
+              </IconButton>
+            </>
+          )}
+          <Tooltip title={fullPage ? 'Vollbild beenden' : 'Vollbild'}>
+            <IconButton
+              aria-label={fullPage ? 'Vollbild beenden' : 'Im Vollbild anzeigen'}
+              onClick={() => setFullPage(!fullPage)}
+            >
+              {fullPage ? <ArrowsInIcon size={20} /> : <ArrowsOutIcon size={20} />}
+            </IconButton>
+          </Tooltip>
         </Box>
-      )}
+      </Box>
 
-      {sections.length > 1 && (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.5,
-            mb: 3,
-            borderBottom: 1,
-            borderColor: 'divider',
-          }}
-        >
-          <Tabs
-            value={section.id}
-            onChange={(_event, id: number) => open(id)}
-            variant="scrollable"
-            aria-label="Notizbereiche"
-          >
-            {sections.map(({ id, name }) => (
-              <Tab
-                key={id}
-                value={id}
-                label={name}
-                id={`note-tab-${id}`}
-                aria-controls={id === section.id ? `note-tabpanel-${id}` : undefined}
-                sx={{ textTransform: 'none', fontSize: 16, fontWeight: 600 }}
-              />
-            ))}
-          </Tabs>
-          {addButton}
-          {sectionActions}
-        </Box>
-      )}
-
-      {section && (
-        <Box
-          {...(sections.length > 1 && {
-            role: 'tabpanel',
-            id: `note-tabpanel-${section.id}`,
-            'aria-labelledby': `note-tab-${section.id}`,
-          })}
-        >
+      <Box
+        role="tabpanel"
+        id={`module-tabpanel-${activeTab}`}
+        aria-labelledby={`module-tab-${activeTab}`}
+        sx={fullPage ? { flex: { xs: '1 0 auto', sm: '1 1 0' }, minHeight: 0 } : undefined}
+      >
+        {section ? (
           <NotesPanel
             section={section}
             allSections={sections}
+            fullPage={fullPage}
             selected={searchParams.get('notiz')}
             onOpen={open}
             onAddNote={addNote}
@@ -219,12 +254,14 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
               updateNote(id, (note) => ({ ...note, files: [...note.files, file] }))
             }
           />
-        </Box>
-      )}
+        ) : (
+          <ModuleTasks moduleId={moduleId} />
+        )}
+      </Box>
 
       {(dialog === 'add' || dialog === 'rename') && (
         <NoteSectionDialog
-          initialName={dialog === 'rename' ? section.name : ''}
+          initialName={dialog === 'rename' && section ? section.name : ''}
           onClose={() => setDialog(null)}
           onSubmit={dialog === 'rename' ? renameSection : addSection}
         />

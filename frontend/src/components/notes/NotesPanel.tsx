@@ -14,6 +14,7 @@ const DOCUMENTS = 'dokumente'
 interface NotesPanelProps {
   section: NoteSection
   allSections: NoteSection[]
+  fullPage: boolean
   selected: string | null
   onOpen: (sectionId: number, selected: string) => void
   onAddNote: () => void
@@ -26,6 +27,7 @@ interface NotesPanelProps {
 export default function NotesPanel({
   section,
   allSections,
+  fullPage,
   selected,
   onOpen,
   onAddNote,
@@ -52,7 +54,7 @@ export default function NotesPanel({
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '200px minmax(0, 1fr)' },
-        minHeight: 480,
+        ...(fullPage ? { height: { sm: '100%' } } : { minHeight: 480 }),
       }}
     >
       <Box
@@ -63,6 +65,7 @@ export default function NotesPanel({
           borderStyle: 'solid',
           borderWidth: { xs: '0 0 1px', sm: '0 1px 0 0' },
           borderColor: 'divider',
+          ...(fullPage && { minHeight: 0, overflowY: { sm: 'auto' } }),
         }}
       >
         <List component="nav" aria-label="Notizen" disablePadding sx={{ mb: 2 }}>
@@ -90,7 +93,14 @@ export default function NotesPanel({
         </Button>
       </Box>
 
-      <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+      <Box
+        sx={{
+          minWidth: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          ...(fullPage && { minHeight: 0, overflowY: { sm: 'auto' } }),
+        }}
+      >
         {showDocuments && (
           <DocumentList
             sections={allSections}

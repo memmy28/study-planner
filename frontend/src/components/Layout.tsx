@@ -2,15 +2,14 @@ import { useState } from 'react'
 import { Outlet } from 'react-router'
 import { Box, Drawer, IconButton } from '@mui/material'
 import { ListIcon } from '@phosphor-icons/react'
+import { SIDEBAR_WIDTH } from '../layout.ts'
 import Sidebar from './Sidebar.tsx'
 
-const sidebarWidth = 250
-
 const drawerSx = {
-  width: sidebarWidth,
+  width: SIDEBAR_WIDTH,
   flexShrink: 0,
   '& .MuiDrawer-paper': {
-    width: sidebarWidth,
+    width: SIDEBAR_WIDTH,
     bgcolor: 'sidebar',
     backgroundImage: 'none',
   },
