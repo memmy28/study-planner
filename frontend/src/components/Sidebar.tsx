@@ -10,7 +10,6 @@ import {
   ListItemIcon,
   ListItemText,
   Snackbar,
-  Typography,
 } from '@mui/material'
 import {
   BooksIcon,
@@ -18,11 +17,11 @@ import {
   GearIcon,
   GraduationCapIcon,
   HouseIcon,
-  NotebookIcon,
   SignOutIcon,
   type Icon as IconType,
 } from '@phosphor-icons/react'
 import { useAuth, useUser } from '../auth/useAuth.ts'
+import StudyCourseSwitcher from './StudyCourseSwitcher.tsx'
 
 const setupLinks = [{ label: 'Studiengang', to: '/studiengang', icon: GraduationCapIcon }]
 
@@ -67,25 +66,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <Box component="nav" sx={{ display: 'flex', flexDirection: 'column', height: '100%', p: 1.5 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 1, py: 1.5, mb: 1 }}>
-        <Box
-          sx={{
-            display: 'grid',
-            placeItems: 'center',
-            flexShrink: 0,
-            width: 34,
-            height: 34,
-            borderRadius: 1,
-            bgcolor: 'primary.main',
-            color: 'primary.contrastText',
-          }}
-        >
-          <NotebookIcon size={22} weight="fill" />
-        </Box>
-        <Typography sx={{ fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: 'anywhere' }}>
-          {user.firstName}&apos;s {user.studyCourse?.name ?? 'Workspace'}
-        </Typography>
-      </Box>
+      <StudyCourseSwitcher onNavigate={onNavigate} onError={setError} />
 
       <List disablePadding>
         {(user.studyCourse ? mainLinks : setupLinks).map((link) => (

@@ -21,7 +21,7 @@ export default function App() {
           <>
             <Route index element={<OverviewPage />} />
             <Route path="module" element={<ModulesPage />} />
-            <Route path="todo" element={<TodoPage />} />
+            <Route path="todo" element={<TodoPage key={user.studyCourse.id} />} />
             <Route path="studium" element={<MyStudiesPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>
