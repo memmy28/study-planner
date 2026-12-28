@@ -1,10 +1,9 @@
-import { useLocation, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 
 export function useGoBack() {
   const navigate = useNavigate()
-  const location = useLocation()
 
-  // The key is "default" when the page was opened directly, so there is nothing to go back to.
+  // React Router counts the visited pages in idx. At 0 there is no page of the app to go back to.
   return () =>
-    location.key === 'default' ? navigate('/module', { replace: true }) : navigate(-1)
+    window.history.state?.idx > 0 ? navigate(-1) : navigate('/module', { replace: true })
 }

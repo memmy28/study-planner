@@ -10,7 +10,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { CaretDownIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
+import { ArrowLeftIcon, CaretDownIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { deleteModule, getModule, updateModuleStatus } from '../api/modules.ts'
 import HeadingRow from '../components/HeadingRow.tsx'
 import ModuleDeleteDialog from '../components/ModuleDeleteDialog.tsx'
@@ -19,10 +19,12 @@ import ModuleStatusMenu from '../components/ModuleStatusMenu.tsx'
 import ModuleTasks from '../components/ModuleTasks.tsx'
 import NoteSections from '../components/notes/NoteSections.tsx'
 import type { Module, ModuleStatus } from '../types.ts'
+import { useGoBack } from '../useGoBack.ts'
 
 export default function ModulePage() {
   const moduleId = Number(useParams().moduleId)
   const navigate = useNavigate()
+  const goBack = useGoBack()
   const [module, setModule] = useState<Module | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState('')
@@ -52,64 +54,74 @@ export default function ModulePage() {
   }
 
   return (
-    <Stack spacing={3}>
-      {error && <Alert severity="error">{error}</Alert>}
-      {module && (
-        <>
-          <Box>
-            <HeadingRow variant="h1" title={module.name}>
-              <Stack direction="row" spacing={1}>
-                <Button
-                  variant="outlined"
-                  startIcon={<PencilSimpleIcon />}
-                  component={Link}
-                  to={`/modul/${moduleId}/bearbeiten`}
-                >
-                  Bearbeiten
-                </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<TrashIcon />}
-                  onClick={() => setConfirming(true)}
-                >
-                  Löschen
-                </Button>
-              </Stack>
-            </HeadingRow>
-            <Box sx={{ mt: 1 }}>
-              <ModuleStatusMenu status={module.status} onChange={changeStatus} />
+    <>
+      <Button
+        size="small"
+        startIcon={<ArrowLeftIcon />}
+        onClick={goBack}
+        sx={{ alignSelf: 'flex-start', mb: 1 }}
+      >
+        Zurück
+      </Button>
+      <Stack spacing={3}>
+        {error && <Alert severity="error">{error}</Alert>}
+        {module && (
+          <>
+            <Box>
+              <HeadingRow variant="h1" title={module.name}>
+                <Stack direction="row" spacing={1}>
+                  <Button
+                    variant="outlined"
+                    startIcon={<PencilSimpleIcon />}
+                    component={Link}
+                    to={`/modul/${moduleId}/bearbeiten`}
+                  >
+                    Bearbeiten
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    startIcon={<TrashIcon />}
+                    onClick={() => setConfirming(true)}
+                  >
+                    Löschen
+                  </Button>
+                </Stack>
+              </HeadingRow>
+              <Box sx={{ mt: 1 }}>
+                <ModuleStatusMenu status={module.status} onChange={changeStatus} />
+              </Box>
             </Box>
-          </Box>
 
-          <Accordion
-            disableGutters
-            sx={{
-              borderLeft: `4px solid ${module.color}`,
-              borderRadius: 1,
-              '&::before': { display: 'none' },
-            }}
-          >
-            <AccordionSummary expandIcon={<CaretDownIcon />}>
-              <Typography component="span" sx={{ fontWeight: 600 }}>
-                Allgemeine Infos
-              </Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <ModuleInfo module={module} detailed />
-            </AccordionDetails>
-          </Accordion>
+            <Accordion
+              disableGutters
+              sx={{
+                borderLeft: `4px solid ${module.color}`,
+                borderRadius: 1,
+                '&::before': { display: 'none' },
+              }}
+            >
+              <AccordionSummary expandIcon={<CaretDownIcon />}>
+                <Typography component="span" sx={{ fontWeight: 600 }}>
+                  Allgemeine Infos
+                </Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <ModuleInfo module={module} detailed />
+              </AccordionDetails>
+            </Accordion>
 
-          <ModuleTasks key={`tasks-${moduleId}`} moduleId={moduleId} />
-          <NoteSections key={`notes-${moduleId}`} moduleId={moduleId} />
+            <ModuleTasks key={`tasks-${moduleId}`} moduleId={moduleId} />
+            <NoteSections key={`notes-${moduleId}`} moduleId={moduleId} />
 
-          <ModuleDeleteDialog
-            open={confirming}
-            name={module.name}
-            onClose={() => setConfirming(false)}
-            onDelete={handleDelete}
-          />
-        </>
-      )}
-    </Stack>
+            <ModuleDeleteDialog
+              open={confirming}
+              name={module.name}
+              onClose={() => setConfirming(false)}
+              onDelete={handleDelete}
+            />
+          </>
+        )}
+      </Stack>
+    </>
   )
 }
