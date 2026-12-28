@@ -26,7 +26,7 @@ import { discardDraft, waitForSaves } from '../../noteDrafts.ts'
 import type { NoteSection, NoteSummary } from '../../types.ts'
 import DeleteDialog from '../DeleteDialog.tsx'
 import ModuleTasks from '../ModuleTasks.tsx'
-import NoteSectionDialog from './NoteSectionDialog.tsx'
+import NameDialog from '../NameDialog.tsx'
 import NotesPanel from './NotesPanel.tsx'
 
 const TASKS = 'todo' as const
@@ -304,7 +304,8 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
       </Box>
 
       {(dialog === 'add' || dialog === 'rename') && (
-        <NoteSectionDialog
+        <NameDialog
+          title={dialog === 'rename' ? 'Notizbereich umbenennen' : 'Neuer Notizbereich'}
           initialName={dialog === 'rename' && section ? section.name : ''}
           onClose={() => setDialog(null)}
           onSubmit={dialog === 'rename' ? renameSection : addSection}
