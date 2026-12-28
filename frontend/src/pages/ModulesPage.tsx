@@ -3,9 +3,11 @@ import { Link } from 'react-router'
 import { Alert, Button } from '@mui/material'
 import { CalendarPlusIcon, PlusIcon } from '@phosphor-icons/react'
 import { deleteModule, getModules } from '../api/modules.ts'
-import { deleteSemester } from '../api/semesters.ts'
+import { createSemester, deleteSemester } from '../api/semesters.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import EmptyState from '../components/EmptyState.tsx'
+import HeadingRow from '../components/HeadingRow.tsx'
+import SemesterDialog from '../components/SemesterDialog.tsx'
 import SemesterHeading from '../components/SemesterHeading.tsx'
 import SemesterSection from '../components/SemesterSection.tsx'
 import type { Module } from '../types.ts'
@@ -15,6 +17,7 @@ export default function ModulesPage() {
   const { studyCourse } = useUser()
   const { updateUser } = useAuth()
   const [modules, setModules] = useState<Module[] | null>(null)
+  const [addingSemester, setAddingSemester] = useState(false)
   const [error, setError] = useState('')
   const semester = useSelectedSemester()
 
@@ -38,7 +41,29 @@ export default function ModulesPage() {
 
   return (
     <>
-      <SemesterHeading title="Module" semester={semester} />
+      {semester ? (
+        <SemesterHeading title="Module" semester={semester}>
+          <Button
+            component={Link}
+            to={`/semester/${semester.id}/modul/neu`}
+            variant="contained"
+            startIcon={<PlusIcon />}
+            sx={{ ml: 'auto', flexShrink: 0 }}
+          >
+            Neues Modul
+          </Button>
+        </SemesterHeading>
+      ) : (
+        <HeadingRow title="Module">
+          <Button
+            variant="contained"
+            startIcon={<PlusIcon />}
+            onClick={() => setAddingSemester(true)}
+          >
+            Neues Semester hinzufügen
+          </Button>
+        </HeadingRow>
+      )}
 
       {error && (
         <Alert severity="error" sx={{ mt: 3 }}>
@@ -47,20 +72,9 @@ export default function ModulesPage() {
       )}
 
       {!semester && (
-        <>
-          <EmptyState icon={CalendarPlusIcon}>
-            Füge dein erstes Semester hinzu, um deine Module zu planen.
-          </EmptyState>
-          <Button
-            component={Link}
-            to={`/studium/${studyCourse.id}/semester/neu`}
-            variant="contained"
-            startIcon={<PlusIcon />}
-            sx={{ alignSelf: 'flex-end' }}
-          >
-            Neues Semester hinzufügen
-          </Button>
-        </>
+        <EmptyState icon={CalendarPlusIcon}>
+          Füge dein erstes Semester hinzu, um deine Module zu planen.
+        </EmptyState>
       )}
 
       {modules && semester && (
@@ -74,6 +88,13 @@ export default function ModulesPage() {
               await deleteModule(id)
             })
           }
+        />
+      )}
+
+      {addingSemester && (
+        <SemesterDialog
+          onSave={(input) => createSemester(studyCourse.id, input)}
+          onClose={() => setAddingSemester(false)}
         />
       )}
     </>

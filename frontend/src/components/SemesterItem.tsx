@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { IconButton, ListItem, ListItemText } from '@mui/material'
 import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
-import { deleteSemester } from '../api/semesters.ts'
+import { deleteSemester, updateSemester } from '../api/semesters.ts'
 import { formatDate, formatSemester } from '../format.ts'
 import type { Semester, User } from '../types.ts'
 import SemesterDeleteDialog from './SemesterDeleteDialog.tsx'
+import SemesterDialog from './SemesterDialog.tsx'
 
 interface SemesterItemProps {
   semester: Semester
@@ -13,6 +13,7 @@ interface SemesterItemProps {
 }
 
 export default function SemesterItem({ semester, onSave }: SemesterItemProps) {
+  const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const name = formatSemester(semester)
 
@@ -22,13 +23,20 @@ export default function SemesterItem({ semester, onSave }: SemesterItemProps) {
         primary={name}
         secondary={`${formatDate(semester.startDate)} – ${formatDate(semester.endDate)}`}
       />
-      <IconButton component={Link} to={`/semester/${semester.id}`} aria-label={`${name} bearbeiten`}>
+      <IconButton aria-label={`${name} bearbeiten`} onClick={() => setEditing(true)}>
         <PencilSimpleIcon size={20} />
       </IconButton>
       <IconButton aria-label={`${name} löschen`} onClick={() => setConfirming(true)}>
         <TrashIcon size={20} />
       </IconButton>
 
+      {editing && (
+        <SemesterDialog
+          semester={semester}
+          onSave={(input) => updateSemester(semester.id, input)}
+          onClose={() => setEditing(false)}
+        />
+      )}
       <SemesterDeleteDialog
         open={confirming}
         semester={semester}

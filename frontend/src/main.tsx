@@ -1,3 +1,5 @@
+import '@fontsource/faculty-glyphic'
+import '@fontsource/metal-mania'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
@@ -9,7 +11,7 @@ import theme from './theme.ts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider theme={theme} defaultMode="dark">
+    <ThemeProvider theme={theme}>
       <CssBaseline enableColorScheme />
       <BrowserRouter>
         <AuthProvider>

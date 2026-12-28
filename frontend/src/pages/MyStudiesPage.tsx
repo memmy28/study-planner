@@ -1,16 +1,21 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { Alert, Button, List, ListItem, Paper, Typography } from '@mui/material'
+import { Alert, Box, Button, List, ListItem, Paper } from '@mui/material'
 import { PlusIcon } from '@phosphor-icons/react'
+import { createSemester } from '../api/semesters.ts'
+import { createStudyCourse } from '../api/studyCourses.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
+import HeadingRow from '../components/HeadingRow.tsx'
+import NameDialog from '../components/NameDialog.tsx'
+import SemesterDialog from '../components/SemesterDialog.tsx'
 import SemesterItem from '../components/SemesterItem.tsx'
-import StudyCourseForm from '../components/StudyCourseForm.tsx'
 import StudyCourseItem from '../components/StudyCourseItem.tsx'
 import type { User } from '../types.ts'
 
 export default function MyStudiesPage() {
   const { studyCourse, studyCourses } = useUser()
   const { updateUser } = useAuth()
+  const [adding, setAdding] = useState(false)
+  const [extendedCourseId, setExtendedCourseId] = useState<number | null>(null)
   const [error, setError] = useState('')
 
   async function save(action: () => Promise<User>) {
@@ -26,9 +31,13 @@ export default function MyStudiesPage() {
 
   return (
     <>
-      <Typography variant="h1" sx={{ mb: 3 }}>
-        Mein Studium
-      </Typography>
+      <Box sx={{ mb: 3 }}>
+        <HeadingRow title="Mein Studium">
+          <Button variant="contained" startIcon={<PlusIcon />} onClick={() => setAdding(true)}>
+            Neuen Studiengang hinzufügen
+          </Button>
+        </HeadingRow>
+      </Box>
 
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
@@ -45,10 +54,9 @@ export default function MyStudiesPage() {
             ))}
             <ListItem sx={{ pl: 3 }}>
               <Button
-                component={Link}
-                to={`/studium/${course.id}/semester/neu`}
                 size="small"
                 startIcon={<PlusIcon />}
+                onClick={() => setExtendedCourseId(course.id)}
               >
                 Neues Semester hinzufügen
               </Button>
@@ -57,10 +65,19 @@ export default function MyStudiesPage() {
         </Paper>
       ))}
 
-      <Typography variant="h2" sx={{ mt: 4, mb: 2 }}>
-        Weiteren Studiengang hinzufügen
-      </Typography>
-      <StudyCourseForm />
+      {extendedCourseId !== null && (
+        <SemesterDialog
+          onSave={(semester) => createSemester(extendedCourseId, semester)}
+          onClose={() => setExtendedCourseId(null)}
+        />
+      )}
+      {adding && (
+        <NameDialog
+          title="Neuer Studiengang"
+          onClose={() => setAdding(false)}
+          onSubmit={(name) => save(() => createStudyCourse(name))}
+        />
+      )}
     </>
   )
 }

@@ -1,24 +1,14 @@
-import {
-  Avatar,
-  Box,
-  FormControlLabel,
-  Paper,
-  Switch,
-  Typography,
-  useColorScheme,
-} from '@mui/material'
+import { Avatar, Box, Paper, Typography } from '@mui/material'
 import { useUser } from '../auth/useAuth.ts'
 import DisplayNameForm from '../components/DisplayNameForm.tsx'
+import PageHeading from '../components/PageHeading.tsx'
 
 export default function SettingsPage() {
   const user = useUser()
-  const { mode, setMode } = useColorScheme()
 
   return (
     <>
-      <Typography variant="h1" sx={{ mb: 3 }}>
-        Einstellungen
-      </Typography>
+      <PageHeading title="Einstellungen" sx={{ mb: 3 }} />
 
       <Typography variant="h2" sx={{ mb: 2 }}>
         Über mich
@@ -36,21 +26,6 @@ export default function SettingsPage() {
       </Paper>
 
       <DisplayNameForm />
-
-      <Typography variant="h2" sx={{ mt: 4, mb: 2 }}>
-        Allgemeine Einstellungen
-      </Typography>
-      <Paper sx={{ px: 2, py: 1 }}>
-        <FormControlLabel
-          control={
-            <Switch
-              checked={mode === 'dark'}
-              onChange={(event) => setMode(event.target.checked ? 'dark' : 'light')}
-            />
-          }
-          label="Dunkles Design"
-        />
-      </Paper>
     </>
   )
 }

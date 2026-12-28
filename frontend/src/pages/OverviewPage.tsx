@@ -100,7 +100,6 @@ export default function OverviewPage() {
             label={label}
             id={`tab-${value}`}
             aria-controls={tab === value ? `tabpanel-${value}` : undefined}
-            sx={{ textTransform: 'none', fontSize: 16, fontWeight: 600 }}
           />
         ))}
       </Tabs>

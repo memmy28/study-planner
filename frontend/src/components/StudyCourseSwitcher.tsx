@@ -11,10 +11,15 @@ import {
   MenuItem,
   Typography,
 } from '@mui/material'
-import { CaretDownIcon, CheckIcon, GearSixIcon, NotebookIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, GearSixIcon } from '@phosphor-icons/react'
 import { activateStudyCourse } from '../api/studyCourses.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import { formatPossessive } from '../format.ts'
+import CloudSurface from './CloudSurface.tsx'
+import StarIcon from './StarIcon.tsx'
+import { CLOUD_PADDING } from './cloudPath.ts'
+
+const menuItemSx = { gap: 1.5, px: `${CLOUD_PADDING.left + 20}px`, py: 1.25 }
 
 interface StudyCourseSwitcherProps {
   onNavigate?: () => void
@@ -45,36 +50,39 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
   return (
     <>
       <ButtonBase
+        disableRipple
         disabled={!studyCourse}
         aria-haspopup="menu"
         aria-expanded={Boolean(anchor)}
         onClick={(event) => setAnchor(event.currentTarget)}
         sx={{
-          gap: 1.25,
-          px: 1,
+          gap: 1,
+          px: 0.5,
           py: 1,
-          mb: 1,
-          borderRadius: 1,
+          mb: 3,
           textAlign: 'left',
-          '&:hover, &.Mui-focusVisible': { bgcolor: 'action.hover' },
+          '& .logo': {
+            transition: 'rotate 250ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+            '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+          },
+          '&:hover .logo, &.Mui-focusVisible .logo': { rotate: '18deg' },
+          '&.Mui-focusVisible .MuiTypography-root': {
+            textDecoration: 'underline',
+            textUnderlineOffset: 4,
+          },
         }}
       >
         <Box
-          sx={{
-            display: 'grid',
-            placeItems: 'center',
-            flexShrink: 0,
-            width: 34,
-            height: 34,
-            borderRadius: 1,
-            bgcolor: 'primary.main',
-            color: 'primary.contrastText',
-          }}
+          className="logo"
+          aria-hidden
+          sx={{ display: 'flex', flexShrink: 0, rotate: '-12deg', color: 'primary.main' }}
         >
-          <NotebookIcon size={22} weight="fill" />
+          <StarIcon size={46} />
         </Box>
         <Typography
-          sx={{ flex: 1, fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: 'anywhere' }}
+          variant="h2"
+          component="span"
+          sx={{ flex: 1, fontSize: '1.15rem', lineHeight: 1.15, minWidth: 0, overflowWrap: 'anywhere' }}
         >
           {formatPossessive(displayName)} {studyCourse?.name ?? 'Workspace'}
         </Typography>
@@ -82,25 +90,45 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
       </ButtonBase>
 
       <Menu
+        className="app-menu"
         anchorEl={anchor}
         open={Boolean(anchor)}
         onClose={closeMenu}
-        slotProps={{ paper: { sx: { width: 300, mt: 0.5, borderRadius: 2 } } }}
+        slotProps={{
+          paper: {
+            component: CloudSurface,
+            sx: {
+              display: 'flex',
+              flexDirection: 'column',
+              width: 340,
+              mt: '-36px',
+              overflow: 'visible',
+              background: 'none',
+              boxShadow: 'none',
+            },
+          },
+          list: { sx: { minHeight: 0, overflowY: 'auto', p: 0 } },
+        }}
       >
-        {activeFirst.map((course) => {
+        {activeFirst.map((course, index) => {
           const active = course.id === studyCourse?.id
           return (
             <MenuItem
               key={course.id}
               selected={active}
               onClick={() => switchTo(course.id)}
-              sx={{ gap: 1.5, py: 1.25, whiteSpace: 'normal' }}
+              sx={{
+                ...menuItemSx,
+                ...(index === 0 && { pt: `${CLOUD_PADDING.top + 8}px` }),
+                whiteSpace: 'normal',
+              }}
             >
               <Avatar
                 sx={{
                   width: 36,
                   height: 36,
-                  fontSize: 16,
+                  typography: 'h2',
+                  lineHeight: 1,
                   ...(active && { bgcolor: 'primary.main', color: 'primary.contrastText' }),
                 }}
               >
@@ -111,11 +139,18 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
                 secondary={active ? 'Aktiver Studiengang' : undefined}
                 sx={{ overflowWrap: 'anywhere' }}
               />
-              {active && <CheckIcon size={18} style={{ flexShrink: 0 }} />}
+              {active && (
+                <Box
+                  aria-hidden
+                  sx={{ display: 'flex', flexShrink: 0, rotate: '-12deg', color: 'primary.main' }}
+                >
+                  <StarIcon size={22} />
+                </Box>
+              )}
             </MenuItem>
           )
         })}
-        <Divider />
+        <Divider sx={{ '&&': { my: 0 } }} />
         <MenuItem
           component={Link}
           to="/studium"
@@ -123,7 +158,7 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
             closeMenu()
             onNavigate?.()
           }}
-          sx={{ gap: 1.5, py: 1.25 }}
+          sx={{ ...menuItemSx, pb: `${CLOUD_PADDING.bottom + 14}px` }}
         >
           <ListItemIcon sx={{ justifyContent: 'center', width: 36 }}>
             <GearSixIcon size={20} />

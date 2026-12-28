@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { Link as RouterLink } from 'react-router'
 import {
   Box,
@@ -10,14 +10,14 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material'
-import { CaretDownIcon, NoteIcon, PlusIcon, StarIcon, TrashIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, NoteIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
 import { getModuleColors } from '../color.ts'
 import { formatDate } from '../format.ts'
 import type { Task } from '../types.ts'
 import DeleteDialog from './DeleteDialog.tsx'
+import StarIcon from './StarIcon.tsx'
+import LazyNoteEditor from './notes/LazyNoteEditor.tsx'
 import TaskTitle from './TaskTitle.tsx'
-
-const NoteEditor = lazy(() => import('./notes/NoteEditor.tsx'))
 
 interface TaskItemProps {
   task: Task
@@ -105,7 +105,7 @@ export default function TaskItem({
           )}
           {task.important && (
             <Box component="span" sx={{ display: 'flex', color: 'primary.main' }}>
-              <StarIcon size={18} weight="fill" role="img" aria-label="Wichtig" />
+              <StarIcon size={18} role="img" aria-label="Wichtig" />
             </Box>
           )}
           {task.hasDetails && (
@@ -141,12 +141,10 @@ export default function TaskItem({
             borderColor: 'divider',
           }}
         >
-          <Suspense>
-            <NoteEditor
-              noteId={task.detailsId}
-              onEmptyChange={(empty) => onDetailsChange(!empty)}
-            />
-          </Suspense>
+          <LazyNoteEditor
+            noteId={task.detailsId}
+            onEmptyChange={(empty) => onDetailsChange(!empty)}
+          />
         </Box>
       </Collapse>
       <DeleteDialog

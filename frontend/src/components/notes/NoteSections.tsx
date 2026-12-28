@@ -26,7 +26,7 @@ import { discardDraft, waitForSaves } from '../../noteDrafts.ts'
 import type { NoteSection, NoteSummary } from '../../types.ts'
 import DeleteDialog from '../DeleteDialog.tsx'
 import ModuleTasks from '../ModuleTasks.tsx'
-import NoteSectionDialog from './NoteSectionDialog.tsx'
+import NameDialog from '../NameDialog.tsx'
 import NotesPanel from './NotesPanel.tsx'
 
 const TASKS = 'todo' as const
@@ -190,6 +190,7 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
               flexDirection: 'column',
               overflow: 'auto',
               p: { xs: 2, sm: 3 },
+              pl: { md: 8 },
               bgcolor: 'background.default',
             }
           : undefined
@@ -236,12 +237,7 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
               onDragEnd={finishDrag}
               id={`module-tab-${id}`}
               aria-controls={id === activeTab ? `module-tabpanel-${id}` : undefined}
-              sx={{
-                textTransform: 'none',
-                fontSize: 16,
-                fontWeight: 600,
-                opacity: id === drag?.id ? 0.5 : undefined,
-              }}
+              sx={{ opacity: id === drag?.id ? 0.5 : undefined }}
             />
           ))}
         </Tabs>
@@ -309,7 +305,8 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
       </Box>
 
       {(dialog === 'add' || dialog === 'rename') && (
-        <NoteSectionDialog
+        <NameDialog
+          title={dialog === 'rename' ? 'Notizbereich umbenennen' : 'Neuer Notizbereich'}
           initialName={dialog === 'rename' && section ? section.name : ''}
           onClose={() => setDialog(null)}
           onSubmit={dialog === 'rename' ? renameSection : addSection}

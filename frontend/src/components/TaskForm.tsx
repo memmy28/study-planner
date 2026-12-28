@@ -1,10 +1,11 @@
 import { useState, type SubmitEvent } from 'react'
 import { Button, IconButton, Stack, Tooltip } from '@mui/material'
-import { PlusIcon, StarIcon } from '@phosphor-icons/react'
+import { PlusIcon } from '@phosphor-icons/react'
 import type { NewTask } from '../api/tasks.ts'
 import type { ModuleGroup } from '../useModuleGroups.ts'
 import FormField from './FormField.tsx'
 import ModuleSelect from './ModuleSelect.tsx'
+import StarIcon from './StarIcon.tsx'
 
 interface TaskFormState {
   title: string
@@ -74,7 +75,7 @@ export default function TaskForm({ moduleId, moduleGroups, onSubmit }: TaskFormP
           onClick={() => update({ important: !form.important })}
           sx={{ alignSelf: 'center' }}
         >
-          <StarIcon size={20} weight={form.important ? 'fill' : 'regular'} />
+          <StarIcon size={20} outlined={!form.important} />
         </IconButton>
       </Tooltip>
       <Button type="submit" variant="contained" startIcon={<PlusIcon />}>

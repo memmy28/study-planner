@@ -1,18 +1,21 @@
 import { useId, useState, type SubmitEvent } from 'react'
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material'
-import FormField from '../FormField.tsx'
+import { Button, DialogActions, DialogContent, DialogTitle } from '@mui/material'
+import CloudDialog from './CloudDialog.tsx'
+import FormField from './FormField.tsx'
 
-interface NoteSectionDialogProps {
-  initialName: string
+interface NameDialogProps {
+  title: string
+  initialName?: string
   onClose: () => void
   onSubmit: (name: string) => void
 }
 
-export default function NoteSectionDialog({
-  initialName,
+export default function NameDialog({
+  title,
+  initialName = '',
   onClose,
   onSubmit,
-}: NoteSectionDialogProps) {
+}: NameDialogProps) {
   const titleId = useId()
   const [name, setName] = useState(initialName)
 
@@ -23,11 +26,9 @@ export default function NoteSectionDialog({
   }
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="xs" aria-labelledby={titleId}>
+    <CloudDialog open onClose={onClose} aria-labelledby={titleId}>
       <form onSubmit={handleSubmit}>
-        <DialogTitle id={titleId}>
-          {initialName ? 'Notizbereich umbenennen' : 'Neuer Notizbereich'}
-        </DialogTitle>
+        <DialogTitle id={titleId}>{title}</DialogTitle>
         <DialogContent>
           <FormField label="Name" value={name} onChange={setName} autoFocus sx={{ mt: 1 }} />
         </DialogContent>
@@ -38,6 +39,6 @@ export default function NoteSectionDialog({
           </Button>
         </DialogActions>
       </form>
-    </Dialog>
+    </CloudDialog>
   )
 }

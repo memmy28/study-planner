@@ -1,25 +1,21 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip } from '@mui/material'
 import { CaretDownIcon, PlusIcon } from '@phosphor-icons/react'
+import { createSemester } from '../api/semesters.ts'
 import { formatSemester, getSemesterPhase } from '../format.ts'
 import { SEMESTER_PHASE_LABELS } from '../labels.ts'
-import type { Semester } from '../types.ts'
+import type { StudyCourse } from '../types.ts'
+import SemesterDialog from './SemesterDialog.tsx'
 
 interface SemesterMenuProps {
-  studyCourseId: number
-  semesters: Semester[]
+  studyCourse: StudyCourse
   selectedId: number
   onSelect: (id: number) => void
 }
 
-export default function SemesterMenu({
-  studyCourseId,
-  semesters,
-  selectedId,
-  onSelect,
-}: SemesterMenuProps) {
+export default function SemesterMenu({ studyCourse, selectedId, onSelect }: SemesterMenuProps) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [adding, setAdding] = useState(false)
 
   return (
     <>
@@ -33,7 +29,7 @@ export default function SemesterMenu({
         </IconButton>
       </Tooltip>
       <Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)}>
-        {semesters.map((semester) => (
+        {studyCourse.semesters.map((semester) => (
           <MenuItem
             key={semester.id}
             selected={semester.id === selectedId}
@@ -49,13 +45,24 @@ export default function SemesterMenu({
           </MenuItem>
         ))}
         <Divider />
-        <MenuItem component={Link} to={`/studium/${studyCourseId}/semester/neu`}>
+        <MenuItem
+          onClick={() => {
+            setAnchor(null)
+            setAdding(true)
+          }}
+        >
           <ListItemIcon>
             <PlusIcon size={20} />
           </ListItemIcon>
           Neues Semester hinzufügen
         </MenuItem>
       </Menu>
+      {adding && (
+        <SemesterDialog
+          onSave={(semester) => createSemester(studyCourse.id, semester)}
+          onClose={() => setAdding(false)}
+        />
+      )}
     </>
   )
 }

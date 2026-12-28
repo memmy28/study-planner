@@ -12,7 +12,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material'
-import { getModuleColors } from '../color.ts'
+import { getModuleAccent, getModuleColors } from '../color.ts'
 import { GRADING_PART_KIND_LABELS, MODULE_STATUS_LABELS } from '../labels.ts'
 import type { Module } from '../types.ts'
 
@@ -74,6 +74,7 @@ export default function ModuleTable({ modules }: { modules: Module[] }) {
                     <Link
                       href={`mailto:${professor.mail}`}
                       onClick={(event) => event.stopPropagation()}
+                      sx={getModuleAccent(color)}
                     >
                       {professor.mail}
                     </Link>
