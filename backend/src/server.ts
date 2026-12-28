@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import authRouter from './routes/auth.ts'
 import studyCoursesRouter from './routes/studyCourses.ts'
 import tasksRouter from './routes/tasks.ts'
+import userRouter from './routes/user.ts'
 import { requireUser } from './session.ts'
 
 const app = express()
@@ -13,6 +14,7 @@ app.use(cookieParser())
 app.use('/api/auth', authRouter)
 app.use('/api/study-courses', requireUser, studyCoursesRouter)
 app.use('/api/tasks', requireUser, tasksRouter)
+app.use('/api/user', requireUser, userRouter)
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'Not found' })

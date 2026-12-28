@@ -9,7 +9,7 @@ export default function OverviewPage() {
   return (
     <>
       <Typography variant="h1">Übersicht</Typography>
-      <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>Hallo, {user.firstName}!</Typography>
+      <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>Hallo, {user.displayName}!</Typography>
       <EmptyState icon={HouseIcon}>Hier siehst du bald alles Wichtige zu deinem Studium.</EmptyState>
     </>
   )

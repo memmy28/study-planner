@@ -21,7 +21,7 @@ interface StudyCourseSwitcherProps {
 }
 
 export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourseSwitcherProps) {
-  const { firstName, studyCourse, studyCourses } = useUser()
+  const { displayName, studyCourse, studyCourses } = useUser()
   const { updateUser } = useAuth()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
@@ -75,7 +75,7 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
         <Typography
           sx={{ flex: 1, fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: 'anywhere' }}
         >
-          {firstName}&apos;s {studyCourse?.name ?? 'Workspace'}
+          {displayName}&apos;s {studyCourse?.name ?? 'Workspace'}
         </Typography>
         {studyCourse && <CaretDownIcon size={16} style={{ flexShrink: 0 }} />}
       </ButtonBase>

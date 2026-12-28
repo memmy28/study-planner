@@ -4,6 +4,7 @@ export interface UserRow {
   email: string
   name: string
   first_name: string
+  display_name: string | null
   picture: string | null
   study_course_id: number | null
   created_at: string
@@ -29,7 +30,7 @@ export interface User {
   id: number
   email: string
   name: string
-  firstName: string
+  displayName: string
   picture: string | null
   studyCourse: StudyCourse | null
   studyCourses: StudyCourse[]

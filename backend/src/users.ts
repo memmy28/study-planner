@@ -17,7 +17,7 @@ export function toUser(row: UserRow): User {
     id: row.id,
     email: row.email,
     name: row.name,
-    firstName: row.first_name,
+    displayName: row.display_name ?? row.first_name,
     picture: row.picture,
     studyCourse: studyCourses.find((course) => course.id === row.study_course_id) ?? null,
     studyCourses,

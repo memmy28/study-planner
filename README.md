@@ -66,13 +66,14 @@ Tables: `study_courses`, `users` (with their active study course), `user_study_c
 
 ## API
 
-All `/api/tasks` and `/api/study-courses` routes need a login.
+All `/api/user`, `/api/tasks` and `/api/study-courses` routes need a login.
 
 | Method | URL | What it does |
 | --- | --- | --- |
 | GET | `/api/auth/session` | The logged-in user, or `null` |
 | POST | `/api/auth/google` | Log in with a Google token |
 | POST | `/api/auth/logout` | Log out |
+| PATCH | `/api/user` | Change your display name (`displayName`, empty for your Google first name) |
 | POST | `/api/study-courses` | Add a study course (`name`) |
 | PATCH | `/api/study-courses/:id` | Rename a study course |
 | POST | `/api/study-courses/:id/activate` | Switch to a study course |

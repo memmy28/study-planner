@@ -21,6 +21,7 @@ db.exec(`
     email      TEXT    NOT NULL,
     name       TEXT    NOT NULL,
     first_name TEXT    NOT NULL,
+    display_name TEXT,
     picture    TEXT,
     study_course_id INTEGER REFERENCES study_courses(id),
     created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -53,7 +54,10 @@ db.exec(`
 const hasColumn = (table: string, column: string) =>
   (db.pragma(`table_info(${table})`) as { name: string }[]).some(({ name }) => name === column)
 
-// Upgrades databases created before users could have study courses.
+// Upgrades databases created by older versions of the app.
+if (!hasColumn('users', 'display_name')) {
+  db.exec('ALTER TABLE users ADD COLUMN display_name TEXT')
+}
 if (!hasColumn('users', 'study_course_id')) {
   db.exec('ALTER TABLE users ADD COLUMN study_course_id INTEGER REFERENCES study_courses(id)')
 }

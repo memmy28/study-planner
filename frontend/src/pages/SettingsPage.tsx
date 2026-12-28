@@ -8,6 +8,7 @@ import {
   useColorScheme,
 } from '@mui/material'
 import { useUser } from '../auth/useAuth.ts'
+import DisplayNameForm from '../components/DisplayNameForm.tsx'
 
 export default function SettingsPage() {
   const user = useUser()
@@ -21,7 +22,7 @@ export default function SettingsPage() {
 
       <Paper sx={{ p: 2, mb: 2, display: 'flex', alignItems: 'center', gap: 2 }}>
         <Avatar src={user.picture ?? undefined} alt="" slotProps={{ img: { referrerPolicy: 'no-referrer' } }}>
-          {user.firstName[0]}
+          {user.displayName[0]}
         </Avatar>
         <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
           <Typography sx={{ fontWeight: 600 }}>{user.name}</Typography>
@@ -30,6 +31,8 @@ export default function SettingsPage() {
           </Typography>
         </Box>
       </Paper>
+
+      <DisplayNameForm />
 
       <Paper sx={{ px: 2, py: 1 }}>
         <FormControlLabel
