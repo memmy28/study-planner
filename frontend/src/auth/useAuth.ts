@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react'
-import type { Session } from '../types.ts'
+import type { Session, User } from '../types.ts'
 
 interface Auth extends Session {
   login: (credential: string) => Promise<void>
   logout: () => Promise<void>
+  updateUser: (user: User) => void
 }
 
 export const AuthContext = createContext<Auth | null>(null)

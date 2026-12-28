@@ -32,18 +32,26 @@ export default function Layout() {
         <Sidebar onNavigate={() => setOpen(false)} />
       </Drawer>
 
-      <Box component="main" sx={{ flex: 1, minWidth: 0, px: { xs: 2, md: 6 }, py: { xs: 2, md: 5 } }}>
+      <Box
+        component="main"
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          px: { xs: 2, md: 6 },
+          py: { xs: 2, md: 5 },
+        }}
+      >
         <IconButton
           aria-label="Menü öffnen"
           edge="start"
           onClick={() => setOpen(true)}
-          sx={{ display: { md: 'none' }, mb: 1 }}
+          sx={{ display: { md: 'none' }, alignSelf: 'flex-start', mb: 1 }}
         >
           <ListIcon />
         </IconButton>
-        <Box sx={{ maxWidth: 860 }}>
-          <Outlet />
-        </Box>
+        <Outlet />
       </Box>
     </Box>
   )

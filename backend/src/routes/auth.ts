@@ -2,19 +2,12 @@ import { Router } from 'express'
 import { OAuth2Client, type TokenPayload } from 'google-auth-library'
 import db from '../db.ts'
 import { endSession, getSessionUser, startSession } from '../session.ts'
-import type { User, UserRow } from '../types.ts'
+import type { UserRow } from '../types.ts'
+import { toUser } from '../users.ts'
 
 const router = Router()
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || null
 const google = new OAuth2Client()
-
-const toUser = (row: UserRow): User => ({
-  id: row.id,
-  email: row.email,
-  name: row.name,
-  firstName: row.first_name,
-  picture: row.picture,
-})
 
 router.get('/session', (req, res) => {
   const user = getSessionUser(req)

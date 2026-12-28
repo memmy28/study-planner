@@ -5,12 +5,19 @@ export interface UserRow {
   name: string
   first_name: string
   picture: string | null
+  study_course_id: number | null
   created_at: string
+}
+
+export interface StudyCourse {
+  id: number
+  name: string
 }
 
 export interface TaskRow {
   id: number
   user_id: number
+  study_course_id: number | null
   title: string
   subject: string
   due_date: string | null
@@ -24,6 +31,8 @@ export interface User {
   name: string
   firstName: string
   picture: string | null
+  studyCourse: StudyCourse | null
+  studyCourses: StudyCourse[]
 }
 
 export interface Task {

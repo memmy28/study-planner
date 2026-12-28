@@ -6,7 +6,7 @@ export default function ModulesPage() {
   return (
     <>
       <Typography variant="h1">Module</Typography>
-      <EmptyState icon={BooksIcon}>Hier entstehen deine Module.</EmptyState>
+      <EmptyState icon={BooksIcon}>Noch keine Module.</EmptyState>
     </>
   )
 }

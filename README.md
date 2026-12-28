@@ -62,18 +62,21 @@ Then open http://localhost:2400.
 In `backend/data/study-planner.db`, created the first time the backend starts.
 It is not committed to git. Delete the file to start with an empty database.
 
-Tables: `users`, `sessions` (who is logged in), `tasks` (each task belongs to a user).
+Tables: `study_courses`, `users` (with their active study course), `user_study_courses` (which study courses a user has), `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course).
 
 ## API
 
-All `/api/tasks` routes need a login.
+All `/api/tasks` and `/api/study-courses` routes need a login.
 
 | Method | URL | What it does |
 | --- | --- | --- |
 | GET | `/api/auth/session` | The logged-in user, or `null` |
 | POST | `/api/auth/google` | Log in with a Google token |
 | POST | `/api/auth/logout` | Log out |
-| GET | `/api/tasks` | List tasks |
+| POST | `/api/study-courses` | Add a study course (`name`) |
+| PATCH | `/api/study-courses/:id` | Rename a study course |
+| POST | `/api/study-courses/:id/activate` | Switch to a study course |
+| GET | `/api/tasks` | List tasks of the active study course |
 | POST | `/api/tasks` | Create a task (`title`, `subject`, `dueDate`) |
 | PATCH | `/api/tasks/:id` | Change a task |
 | DELETE | `/api/tasks/:id` | Delete a task |

@@ -15,6 +15,7 @@ const theme = createTheme({
     dark: {
       palette: {
         primary: { main: '#E06161', contrastText: '#1c1c1e' },
+        info: { main: '#E06161', contrastText: '#1c1c1e' },
         background: { default: '#1c1c1e', paper: '#2c2c2e' },
         text: { primary: '#f5f5f7', secondary: '#a1a1a6' },
         divider: '#3a3a3c',
@@ -24,6 +25,7 @@ const theme = createTheme({
     light: {
       palette: {
         primary: { main: '#b05050', contrastText: '#ffffff' },
+        info: { main: '#b05050', contrastText: '#ffffff' },
         background: { default: '#ffffff', paper: '#f5f5f7' },
         text: { primary: '#1d1d1f', secondary: '#6e6e73' },
         divider: '#e0e0e3',

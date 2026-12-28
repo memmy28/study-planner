@@ -10,7 +10,7 @@ export default function OverviewPage() {
     <>
       <Typography variant="h1">Übersicht</Typography>
       <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>Hallo, {user.firstName}!</Typography>
-      <EmptyState icon={HouseIcon}>Hier entsteht deine Übersicht.</EmptyState>
+      <EmptyState icon={HouseIcon}>Noch nichts in deiner Übersicht.</EmptyState>
     </>
   )
 }

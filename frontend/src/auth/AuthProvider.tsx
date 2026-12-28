@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { googleLogout } from '@react-oauth/google'
 import { Alert, Box, CircularProgress } from '@mui/material'
 import * as authApi from '../api/auth.ts'
-import type { Session } from '../types.ts'
+import type { Session, User } from '../types.ts'
 import { AuthContext } from './useAuth.ts'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -41,8 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession({ ...session, user: null })
   }
 
+  const updateUser = (user: User) => setSession((current) => current && { ...current, user })
+
   return (
-    <AuthContext value={{ user: session.user, googleClientId: session.googleClientId, login, logout }}>
+    <AuthContext value={{ ...session, login, logout, updateUser }}>
       {children}
     </AuthContext>
   )

@@ -3,8 +3,10 @@ import { useAuth } from './auth/useAuth.ts'
 import Layout from './components/Layout.tsx'
 import LoginPage from './pages/LoginPage.tsx'
 import ModulesPage from './pages/ModulesPage.tsx'
+import MyStudiesPage from './pages/MyStudiesPage.tsx'
 import OverviewPage from './pages/OverviewPage.tsx'
 import SettingsPage from './pages/SettingsPage.tsx'
+import StudyCourseFormPage from './pages/StudyCourseFormPage.tsx'
 import TodoPage from './pages/TodoPage.tsx'
 
 export default function App() {
@@ -15,11 +17,21 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<OverviewPage />} />
-        <Route path="module" element={<ModulesPage />} />
-        <Route path="todo" element={<TodoPage />} />
+        {user.studyCourse ? (
+          <>
+            <Route index element={<OverviewPage />} />
+            <Route path="module" element={<ModulesPage />} />
+            <Route path="todo" element={<TodoPage />} />
+            <Route path="studium" element={<MyStudiesPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </>
+        ) : (
+          <>
+            <Route path="studiengang" element={<StudyCourseFormPage />} />
+            <Route path="*" element={<Navigate to="/studiengang" replace />} />
+          </>
+        )}
         <Route path="einstellungen" element={<SettingsPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   )

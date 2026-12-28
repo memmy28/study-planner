@@ -32,19 +32,26 @@ function validate({ title, subject, dueDate, done }: Record<string, unknown>): s
 
 router.get('/', (req, res) => {
   const rows = db
-    .prepare<[number], TaskRow>('SELECT * FROM tasks WHERE user_id = ? ORDER BY done, due_date IS NULL, due_date, id')
-    .all(req.user.id)
+    .prepare<[number, number | null], TaskRow>(
+      `SELECT * FROM tasks WHERE user_id = ? AND study_course_id = ?
+       ORDER BY done, due_date IS NULL, due_date, id`,
+    )
+    .all(req.user.id, req.user.study_course_id)
   res.json(rows.map(toTask))
 })
 
 router.post('/', (req, res) => {
+  if (req.user.study_course_id === null) {
+    return res.status(409).json({ error: 'Füge zuerst deinen Studiengang hinzu.' })
+  }
+
   const { title, subject = '', dueDate = null } = req.body ?? {}
   const error = validate({ title, subject, dueDate, done: false })
   if (error) return res.status(400).json({ error })
 
   const { lastInsertRowid } = db
-    .prepare('INSERT INTO tasks (user_id, title, subject, due_date) VALUES (?, ?, ?, ?)')
-    .run(req.user.id, title.trim(), subject.trim(), dueDate)
+    .prepare('INSERT INTO tasks (user_id, study_course_id, title, subject, due_date) VALUES (?, ?, ?, ?, ?)')
+    .run(req.user.id, req.user.study_course_id, title.trim(), subject.trim(), dueDate)
   res.status(201).json(toTask(findTask(lastInsertRowid, req.user.id)!))
 })
 

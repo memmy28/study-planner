@@ -56,12 +56,10 @@ export default function TodoPage() {
 
   return (
     <>
-      <Typography variant="h1" sx={{ mb: 3 }}>
-        ToDo-Liste
-      </Typography>
+      <Typography variant="h1">ToDo-Liste</Typography>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
+        <Alert severity="error" sx={{ mt: 3 }}>
           {error}
         </Alert>
       )}
@@ -71,7 +69,7 @@ export default function TodoPage() {
         onSubmit={handleSubmit}
         direction={{ xs: 'column', sm: 'row' }}
         spacing={1.5}
-        sx={{ mb: 3 }}
+        sx={{ my: 3 }}
       >
         <TextField
           label="Neue Aufgabe"
@@ -105,7 +103,7 @@ export default function TodoPage() {
       </Stack>
 
       {tasks?.length === 0 && (
-        <EmptyState icon={CheckSquareIcon}>Noch keine Aufgaben. Füge deine erste hinzu!</EmptyState>
+        <EmptyState icon={CheckSquareIcon}>Noch keine ToDos.</EmptyState>
       )}
 
       {tasks && tasks.length > 0 && (

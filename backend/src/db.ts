@@ -10,6 +10,11 @@ fs.mkdirSync(path.dirname(dbPath), { recursive: true })
 const db = new Database(dbPath)
 
 db.exec(`
+  CREATE TABLE IF NOT EXISTS study_courses (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT    NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS users (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     google_id  TEXT    NOT NULL UNIQUE,
@@ -17,7 +22,14 @@ db.exec(`
     name       TEXT    NOT NULL,
     first_name TEXT    NOT NULL,
     picture    TEXT,
+    study_course_id INTEGER REFERENCES study_courses(id),
     created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS user_study_courses (
+    user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    study_course_id INTEGER NOT NULL REFERENCES study_courses(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, study_course_id)
   );
 
   CREATE TABLE IF NOT EXISTS sessions (
@@ -29,6 +41,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS tasks (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    study_course_id INTEGER REFERENCES study_courses(id) ON DELETE CASCADE,
     title      TEXT    NOT NULL,
     subject    TEXT    NOT NULL DEFAULT '',
     due_date   TEXT,
@@ -36,5 +49,23 @@ db.exec(`
     created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
   )
 `)
+
+const hasColumn = (table: string, column: string) =>
+  (db.pragma(`table_info(${table})`) as { name: string }[]).some(({ name }) => name === column)
+
+// Upgrades databases created before users could have study courses.
+if (!hasColumn('users', 'study_course_id')) {
+  db.exec('ALTER TABLE users ADD COLUMN study_course_id INTEGER REFERENCES study_courses(id)')
+}
+if (!hasColumn('tasks', 'study_course_id')) {
+  db.exec(`
+    ALTER TABLE tasks
+      ADD COLUMN study_course_id INTEGER REFERENCES study_courses(id) ON DELETE CASCADE;
+    INSERT OR IGNORE INTO user_study_courses (user_id, study_course_id)
+      SELECT id, study_course_id FROM users WHERE study_course_id IS NOT NULL;
+    UPDATE tasks SET study_course_id =
+      (SELECT study_course_id FROM users WHERE users.id = tasks.user_id);
+  `)
+}
 
 export default db

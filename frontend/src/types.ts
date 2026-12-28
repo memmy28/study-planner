@@ -1,9 +1,16 @@
+export interface StudyCourse {
+  id: number
+  name: string
+}
+
 export interface User {
   id: number
   email: string
   name: string
   firstName: string
   picture: string | null
+  studyCourse: StudyCourse | null
+  studyCourses: StudyCourse[]
 }
 
 export interface Session {

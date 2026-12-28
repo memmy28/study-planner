@@ -9,9 +9,21 @@ interface EmptyStateProps {
 
 export default function EmptyState({ icon: Icon, children }: EmptyStateProps) {
   return (
-    <Box sx={{ py: 10, textAlign: 'center', color: 'text.secondary' }}>
-      <Icon size={44} weight="light" />
-      <Typography sx={{ mt: 1 }}>{children}</Typography>
+    <Box
+      sx={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 1.5,
+        py: 4,
+        textAlign: 'center',
+        color: 'text.secondary',
+      }}
+    >
+      <Icon size={56} weight="light" />
+      <Typography>{children}</Typography>
     </Box>
   )
 }

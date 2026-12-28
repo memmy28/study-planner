@@ -16,12 +16,15 @@ import {
   BooksIcon,
   CheckSquareIcon,
   GearIcon,
+  GraduationCapIcon,
   HouseIcon,
   NotebookIcon,
   SignOutIcon,
   type Icon as IconType,
 } from '@phosphor-icons/react'
 import { useAuth, useUser } from '../auth/useAuth.ts'
+
+const setupLinks = [{ label: 'Studiengang', to: '/studiengang', icon: GraduationCapIcon }]
 
 const mainLinks = [
   { label: 'Übersicht', to: '/', icon: HouseIcon },
@@ -80,17 +83,25 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <NotebookIcon size={22} weight="fill" />
         </Box>
         <Typography sx={{ fontWeight: 700, lineHeight: 1.25, minWidth: 0, overflowWrap: 'anywhere' }}>
-          {user.firstName}&apos;s Workspace
+          {user.firstName}&apos;s {user.studyCourse?.name ?? 'Workspace'}
         </Typography>
       </Box>
 
       <List disablePadding>
-        {mainLinks.map((link) => (
+        {(user.studyCourse ? mainLinks : setupLinks).map((link) => (
           <SidebarItem key={link.to} {...link} {...linkProps} />
         ))}
       </List>
 
       <List disablePadding sx={{ mt: 'auto' }}>
+        {user.studyCourse && (
+          <SidebarItem
+            label="Mein Studium"
+            to="/studium"
+            icon={GraduationCapIcon}
+            {...linkProps}
+          />
+        )}
         <SidebarItem label="Einstellungen" to="/einstellungen" icon={GearIcon} {...linkProps} />
         <SidebarItem
           label="Logout"
