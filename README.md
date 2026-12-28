@@ -62,11 +62,11 @@ Then open http://localhost:2400.
 In `backend/data/study-planner.db`, created the first time the backend starts.
 It is not committed to git. Delete the file to start with an empty database.
 
-Tables: `study_courses`, `users` (with their active study course), `user_study_courses` (which study courses a user has), `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course).
+Tables: `study_courses`, `semester` (each belongs to one study course), `users` (with their active study course), `user_study_courses` (which study courses a user has), `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course).
 
 ## API
 
-All `/api/user`, `/api/tasks` and `/api/study-courses` routes need a login.
+All `/api/user`, `/api/tasks`, `/api/semesters` and `/api/study-courses` routes need a login.
 
 | Method | URL | What it does |
 | --- | --- | --- |
@@ -77,6 +77,10 @@ All `/api/user`, `/api/tasks` and `/api/study-courses` routes need a login.
 | POST | `/api/study-courses` | Add a study course (`name`) |
 | PATCH | `/api/study-courses/:id` | Rename a study course |
 | POST | `/api/study-courses/:id/activate` | Switch to a study course |
+| DELETE | `/api/study-courses/:id` | Delete a study course without semesters, including its tasks |
+| POST | `/api/semesters` | Add a semester (`studyCourseId`, `kind`, `year`, `startDate`, `endDate`) |
+| PUT | `/api/semesters/:id` | Change a semester |
+| DELETE | `/api/semesters/:id` | Delete a semester |
 | GET | `/api/tasks` | List tasks of the active study course |
 | POST | `/api/tasks` | Create a task (`title`, `subject`, `dueDate`) |
 | PATCH | `/api/tasks/:id` | Change a task |

@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import db from '../db.ts'
 import type { Task, TaskRow } from '../types.ts'
+import { isValidDate } from '../validation.ts'
 
 const router = Router()
 
@@ -15,12 +16,6 @@ const toTask = (row: TaskRow): Task => ({
 // Every query also checks user_id, so users only ever reach their own tasks.
 const findTask = (id: number | bigint | string, userId: number) =>
   db.prepare<[number | bigint | string, number], TaskRow>('SELECT * FROM tasks WHERE id = ? AND user_id = ?').get(id, userId)
-
-const isValidDate = (value: unknown): value is string => {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
-  const date = new Date(`${value}T00:00:00Z`)
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
-}
 
 function validate({ title, subject, dueDate, done }: Record<string, unknown>): string | null {
   if (typeof title !== 'string' || !title.trim()) return 'Bitte gib einen Titel ein.'

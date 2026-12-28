@@ -1,6 +1,9 @@
 import { useState } from 'react'
-import { Alert, List, Paper, Typography } from '@mui/material'
+import { Link } from 'react-router'
+import { Alert, Button, List, ListItem, Paper, Typography } from '@mui/material'
+import { PlusIcon } from '@phosphor-icons/react'
 import { useAuth, useUser } from '../auth/useAuth.ts'
+import SemesterItem from '../components/SemesterItem.tsx'
 import StudyCourseForm from '../components/StudyCourseForm.tsx'
 import StudyCourseItem from '../components/StudyCourseItem.tsx'
 import type { User } from '../types.ts'
@@ -33,21 +36,33 @@ export default function MyStudiesPage() {
         </Alert>
       )}
 
-      <Paper sx={{ mb: 4 }}>
-        <List disablePadding>
-          {studyCourses.map((course, index) => (
-            <StudyCourseItem
-              key={course.id}
-              course={course}
-              active={course.id === studyCourse?.id}
-              divider={index < studyCourses.length - 1}
-              onSave={save}
-            />
-          ))}
-        </List>
-      </Paper>
+      {studyCourses.map((course) => (
+        <Paper key={course.id} sx={{ mb: 2 }}>
+          <List disablePadding>
+            <StudyCourseItem course={course} active={course.id === studyCourse?.id} onSave={save} />
+            {course.semesters.map((semester) => (
+              <SemesterItem
+                key={semester.id}
+                semester={semester}
+                courseName={course.name}
+                onSave={save}
+              />
+            ))}
+            <ListItem sx={{ pl: 3 }}>
+              <Button
+                component={Link}
+                to={`/studium/${course.id}/semester/neu`}
+                size="small"
+                startIcon={<PlusIcon />}
+              >
+                Neues Semester hinzufügen
+              </Button>
+            </ListItem>
+          </List>
+        </Paper>
+      ))}
 
-      <Typography variant="h2" sx={{ mb: 2 }}>
+      <Typography variant="h2" sx={{ mt: 4, mb: 2 }}>
         Weiteren Studiengang hinzufügen
       </Typography>
       <StudyCourseForm />

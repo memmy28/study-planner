@@ -16,11 +16,10 @@ import {
 import { CheckSquareIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
 import { createTask, deleteTask, getTasks, updateTask } from '../api/tasks.ts'
 import EmptyState from '../components/EmptyState.tsx'
+import { formatDate } from '../format.ts'
 import type { Task } from '../types.ts'
 
 const emptyForm = { title: '', subject: '', dueDate: '' }
-
-const formatDate = (date: string) => new Date(`${date}T00:00`).toLocaleDateString('de-DE')
 
 export default function TodoPage() {
   const [tasks, setTasks] = useState<Task[] | null>(null)

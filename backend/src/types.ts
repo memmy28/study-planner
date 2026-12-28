@@ -10,9 +10,34 @@ export interface UserRow {
   created_at: string
 }
 
+export interface StudyCourseRow {
+  id: number
+  name: string
+}
+
+export interface SemesterRow {
+  id: number
+  study_course_id: number
+  kind: SemesterKind
+  year: number
+  start_date: string
+  end_date: string
+}
+
+export type SemesterKind = 'winter' | 'summer'
+
+export interface Semester {
+  id: number
+  kind: SemesterKind
+  year: number
+  startDate: string
+  endDate: string
+}
+
 export interface StudyCourse {
   id: number
   name: string
+  semesters: Semester[]
 }
 
 export interface TaskRow {

@@ -1,15 +1,10 @@
 import { Router } from 'express'
 import db from '../db.ts'
-import { getUser } from '../users.ts'
+import { getUser, ownsStudyCourse } from '../users.ts'
 
 const router = Router()
 
 const isValidName = (name: unknown): name is string => typeof name === 'string' && name.trim() !== ''
-
-const ownsStudyCourse = (userId: number, courseId: string) =>
-  db
-    .prepare('SELECT 1 FROM user_study_courses WHERE user_id = ? AND study_course_id = ?')
-    .get(userId, courseId) !== undefined
 
 const addStudyCourse = db.transaction((userId: number, name: string) => {
   const { lastInsertRowid: courseId } = db
@@ -28,6 +23,19 @@ const addStudyCourse = db.transaction((userId: number, name: string) => {
       'UPDATE tasks SET study_course_id = ? WHERE user_id = ? AND study_course_id IS NULL',
     ).run(courseId, userId)
   }
+})
+
+const hasSemesters = (courseId: string) =>
+  db.prepare('SELECT 1 FROM semester WHERE study_course_id = ?').get(courseId) !== undefined
+
+const deleteStudyCourse = db.transaction((userId: number, courseId: string) => {
+  db.prepare(
+    `UPDATE users SET study_course_id =
+       (SELECT MIN(study_course_id) FROM user_study_courses
+        WHERE user_id = users.id AND study_course_id <> ?)
+     WHERE id = ? AND study_course_id = ?`,
+  ).run(courseId, userId, courseId)
+  db.prepare('DELETE FROM study_courses WHERE id = ?').run(courseId)
 })
 
 router.post('/', (req, res) => {
@@ -55,6 +63,18 @@ router.post('/:id/activate', (req, res) => {
   }
 
   db.prepare('UPDATE users SET study_course_id = ? WHERE id = ?').run(req.params.id, req.user.id)
+  res.json(getUser(req.user.id))
+})
+
+router.delete('/:id', (req, res) => {
+  if (!ownsStudyCourse(req.user.id, req.params.id)) {
+    return res.status(404).json({ error: 'Studiengang nicht gefunden.' })
+  }
+  if (hasSemesters(req.params.id)) {
+    return res.status(409).json({ error: 'Lösche zuerst alle Semester dieses Studiengangs.' })
+  }
+
+  deleteStudyCourse(req.user.id, req.params.id)
   res.json(getUser(req.user.id))
 })
 

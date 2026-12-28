@@ -1,6 +1,15 @@
+export interface Semester {
+  id: number
+  kind: 'winter' | 'summer'
+  year: number
+  startDate: string
+  endDate: string
+}
+
 export interface StudyCourse {
   id: number
   name: string
+  semesters: Semester[]
 }
 
 export interface User {

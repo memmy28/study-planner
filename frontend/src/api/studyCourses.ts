@@ -6,3 +6,5 @@ export const renameStudyCourse = (id: number, name: string) =>
   request<User>(`/study-courses/${id}`, 'PATCH', { name })
 export const activateStudyCourse = (id: number) =>
   request<User>(`/study-courses/${id}/activate`, 'POST')
+export const deleteStudyCourse = (id: number) =>
+  request<User>(`/study-courses/${id}`, 'DELETE')

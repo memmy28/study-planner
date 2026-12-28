@@ -15,6 +15,15 @@ db.exec(`
     name TEXT    NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS semester (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    study_course_id INTEGER NOT NULL REFERENCES study_courses(id) ON DELETE CASCADE,
+    kind            TEXT    NOT NULL CHECK (kind IN ('winter', 'summer')),
+    year            INTEGER NOT NULL,
+    start_date      TEXT    NOT NULL,
+    end_date        TEXT    NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS users (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     google_id  TEXT    NOT NULL UNIQUE,

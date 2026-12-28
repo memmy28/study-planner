@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage.tsx'
 import ModulesPage from './pages/ModulesPage.tsx'
 import MyStudiesPage from './pages/MyStudiesPage.tsx'
 import OverviewPage from './pages/OverviewPage.tsx'
+import SemesterFormPage from './pages/SemesterFormPage.tsx'
 import SettingsPage from './pages/SettingsPage.tsx'
 import StudyCourseFormPage from './pages/StudyCourseFormPage.tsx'
 import TodoPage from './pages/TodoPage.tsx'
@@ -23,6 +24,8 @@ export default function App() {
             <Route path="module" element={<ModulesPage />} />
             <Route path="todo" element={<TodoPage key={user.studyCourse.id} />} />
             <Route path="studium" element={<MyStudiesPage />} />
+            <Route path="studium/:courseId/semester/neu" element={<SemesterFormPage />} />
+            <Route path="semester/:semesterId" element={<SemesterFormPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>
         ) : (
