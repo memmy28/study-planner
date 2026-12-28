@@ -1,3 +1,4 @@
+import type { SemesterPhase } from './format.ts'
 import type { Day, GradeStatus, GradingPartKind, Interval, ModuleStatus } from './types.ts'
 
 export const MODULE_STATUS_LABELS: Record<ModuleStatus, string> = {
@@ -5,6 +6,12 @@ export const MODULE_STATUS_LABELS: Record<ModuleStatus, string> = {
   ongoing: 'Läuft',
   passed: 'Bestanden',
   aborted: 'Abgebrochen',
+}
+
+export const SEMESTER_PHASE_LABELS: Record<SemesterPhase, string> = {
+  current: 'Aktuelles Semester',
+  upcoming: 'Zukünftig',
+  past: 'Abgeschlossen',
 }
 
 export const GRADE_STATUS_LABELS: Record<GradeStatus, string> = {

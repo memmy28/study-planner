@@ -7,6 +7,8 @@ export const getNoteSections = (moduleId: number) =>
   request<NoteSection[]>(`/modules/${moduleId}/note-sections`)
 export const createNoteSection = (moduleId: number, name: string) =>
   request<NoteSection>(`/modules/${moduleId}/note-sections`, 'POST', { name })
+export const orderNoteSections = (moduleId: number, ids: number[]) =>
+  request<null>(`/modules/${moduleId}/note-sections/order`, 'PUT', { ids })
 export const renameNoteSection = (id: number, name: string) =>
   request<null>(`/note-sections/${id}`, 'PATCH', { name })
 export const deleteNoteSection = (id: number) => request<null>(`/note-sections/${id}`, 'DELETE')

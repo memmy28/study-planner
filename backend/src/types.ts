@@ -59,6 +59,7 @@ export interface NoteSectionRow {
   id: number
   module_id: number
   name: string
+  position: number
 }
 
 export interface NoteRow {

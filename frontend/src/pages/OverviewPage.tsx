@@ -10,7 +10,7 @@ import GradingPartCalendar from '../components/GradingPartCalendar.tsx'
 import GradingPartList from '../components/GradingPartList.tsx'
 import ModuleTable from '../components/ModuleTable.tsx'
 import Timetable from '../components/Timetable.tsx'
-import { formatPossessive, formatSemester, getSemesterPhase } from '../format.ts'
+import { formatSemester, getSemesterPhase } from '../format.ts'
 import { getGradingParts, type GradingPartEntry } from '../gradingParts.ts'
 import type { Module } from '../types.ts'
 
@@ -26,7 +26,7 @@ const isTabName = (value: string | null): value is TabName =>
   value !== null && Object.hasOwn(TAB_LABELS, value)
 
 export default function OverviewPage() {
-  const { displayName, studyCourse } = useUser()
+  const { studyCourse } = useUser()
   const [allModules, setAllModules] = useState<Module[] | null>(null)
   const [error, setError] = useState('')
   const [searchParams, setSearchParams] = useSearchParams()
@@ -41,14 +41,13 @@ export default function OverviewPage() {
 
   if (!studyCourse) return null
 
-  const title = `${formatPossessive(displayName)} ${studyCourse.name}`
   // Semesters are sorted: the current one first, then the upcoming ones.
   const semester = studyCourse.semesters.find((item) => getSemesterPhase(item) !== 'past')
 
   if (!semester) {
     return (
       <>
-        <Typography variant="h1">{title}</Typography>
+        <Typography variant="h1">Übersicht</Typography>
         <EmptyState icon={CalendarBlankIcon}>
           Kein aktuelles oder kommendes Semester vorhanden. Unter „Mein Studium“ kannst du eins
           hinzufügen.
@@ -74,7 +73,7 @@ export default function OverviewPage() {
   return (
     <>
       <Typography variant="h1" sx={{ overflowWrap: 'anywhere' }}>
-        {title}: {formatSemester(semester)}
+        Übersicht: {formatSemester(semester)}
       </Typography>
 
       {error && (

@@ -104,7 +104,8 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS note_section (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     module_id INTEGER NOT NULL REFERENCES module(id) ON DELETE CASCADE,
-    name      TEXT    NOT NULL
+    name      TEXT    NOT NULL,
+    position  INTEGER NOT NULL DEFAULT 0
   );
 
   CREATE TABLE IF NOT EXISTS note (
@@ -168,6 +169,10 @@ if (!hasColumn('tasks', 'module_id')) {
 }
 if (!hasColumn('tasks', 'important')) {
   db.exec('ALTER TABLE tasks ADD COLUMN important INTEGER NOT NULL DEFAULT 0')
+}
+
+if (!hasColumn('note_section', 'position')) {
+  db.exec('ALTER TABLE note_section ADD COLUMN position INTEGER NOT NULL DEFAULT 0')
 }
 
 const gradingPartColumns = db.pragma('table_info(grading_part)') as {

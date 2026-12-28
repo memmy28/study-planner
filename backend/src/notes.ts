@@ -39,16 +39,27 @@ const findNoteSummaries = (sectionId: number) =>
 
 export const findNoteSections = (moduleId: number) =>
   db
-    .prepare<[number], NoteSectionRow>('SELECT * FROM note_section WHERE module_id = ? ORDER BY id')
+    .prepare<[number], NoteSectionRow>(
+      'SELECT * FROM note_section WHERE module_id = ? ORDER BY position, id',
+    )
     .all(moduleId)
     .map(({ id, name }) => ({ id, name, notes: findNoteSummaries(id) }))
 
 export function createNoteSection(moduleId: number, name: string) {
   const { lastInsertRowid } = db
-    .prepare('INSERT INTO note_section (module_id, name) VALUES (?, ?)')
-    .run(moduleId, name)
+    .prepare(
+      `INSERT INTO note_section (module_id, name, position)
+       SELECT @moduleId, @name, COALESCE(MAX(position), 0) + 1
+       FROM note_section WHERE module_id = @moduleId`,
+    )
+    .run({ moduleId, name })
   return { id: Number(lastInsertRowid), name, notes: [] }
 }
+
+export const orderNoteSections = db.transaction((moduleId: number, sectionIds: number[]) => {
+  const update = db.prepare('UPDATE note_section SET position = ? WHERE id = ? AND module_id = ?')
+  sectionIds.forEach((id, index) => update.run(index, id, moduleId))
+})
 
 export const renameNoteSection = (userId: number, sectionId: number, name: string) =>
   db

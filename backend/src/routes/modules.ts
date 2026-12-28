@@ -8,7 +8,7 @@ import {
   setModuleStatus,
   semestersShareOwnStudyCourse,
 } from '../modules.ts'
-import { createNoteSection, findNoteSections } from '../notes.ts'
+import { createNoteSection, findNoteSections, orderNoteSections } from '../notes.ts'
 import { getName } from '../validation.ts'
 
 const router = Router()
@@ -66,6 +66,25 @@ router.post('/:id/note-sections', (req, res) => {
   const name = getName(req.body?.name)
   if (!name) return res.status(400).json({ error: 'Bitte gib einen Namen ein.' })
   res.status(201).json(createNoteSection(module.id, name))
+})
+
+router.put('/:id/note-sections/order', (req, res) => {
+  const module = findModule(req.user.id, Number(req.params.id))
+  if (!module) return res.status(404).json({ error: 'Modul nicht gefunden.' })
+
+  const ids: unknown = req.body?.ids
+  const existingIds = findNoteSections(module.id).map(({ id }) => id)
+  if (
+    !Array.isArray(ids) ||
+    ids.length !== existingIds.length ||
+    !existingIds.every((id) => ids.includes(id))
+  ) {
+    return res
+      .status(409)
+      .json({ error: 'Die Notizbereiche haben sich geändert. Lade die Seite neu.' })
+  }
+  orderNoteSections(module.id, ids)
+  res.status(204).end()
 })
 
 router.delete('/:id', (req, res) => {

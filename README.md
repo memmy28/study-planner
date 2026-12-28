@@ -91,6 +91,7 @@ All `/api/user`, `/api/tasks`, `/api/modules`, `/api/note-sections`, `/api/notes
 | DELETE | `/api/modules/:id` | Delete a module with its tasks, notes and files |
 | GET | `/api/modules/:id/note-sections` | List the note sections with their notes and files |
 | POST | `/api/modules/:id/note-sections` | Add a note section (`name`) |
+| PUT | `/api/modules/:id/note-sections/order` | Change the order of the note sections (`ids`) |
 | PATCH | `/api/note-sections/:id` | Rename a note section |
 | DELETE | `/api/note-sections/:id` | Delete a note section with its notes and files |
 | POST | `/api/note-sections/:id/notes` | Add an empty note |

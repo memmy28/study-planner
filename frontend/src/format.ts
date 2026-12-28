@@ -21,9 +21,6 @@ export function formatSemester({ kind, year }: Pick<Semester, 'kind' | 'year'>) 
   return `Wintersemester ${year}/${nextYear}`
 }
 
-export const formatSemesterShort = (semester: Semester) =>
-  formatSemester(semester).replace('Sommersemester', 'SoSe').replace('Wintersemester', 'WiSe')
-
 export function getSemesterPhase({ startDate, endDate }: Semester): SemesterPhase {
   const today = toIsoDate(new Date())
   if (endDate < today) return 'past'

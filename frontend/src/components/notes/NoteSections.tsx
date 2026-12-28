@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type DragEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import {
   Alert,
@@ -18,6 +18,7 @@ import {
   deleteNoteFile,
   deleteNoteSection,
   getNoteSections,
+  orderNoteSections,
   renameNoteSection,
 } from '../../api/notes.ts'
 import { SIDEBAR_WIDTH } from '../../layout.ts'
@@ -28,13 +29,14 @@ import ModuleTasks from '../ModuleTasks.tsx'
 import NoteSectionDialog from './NoteSectionDialog.tsx'
 import NotesPanel from './NotesPanel.tsx'
 
-const TASKS = 'todo'
+const TASKS = 'todo' as const
 
 type OpenDialog = 'add' | 'rename' | 'delete' | null
 
 export default function NoteSections({ moduleId }: { moduleId: number }) {
   const [sections, setSections] = useState<NoteSection[] | null>(null)
   const [dialog, setDialog] = useState<OpenDialog>(null)
+  const [drag, setDrag] = useState<{ id: number; previousOrder: NoteSection[] } | null>(null)
   const [fullPage, setFullPage] = useState(false)
   const [error, setError] = useState('')
   const [searchParams, setSearchParams] = useSearchParams()
@@ -113,6 +115,37 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
       setSections((current) => current!.filter(({ id }) => id !== section.id))
     })
 
+  function moveDraggedTab(event: DragEvent, targetId: number | typeof TASKS) {
+    if (!drag || !sections) return
+    event.preventDefault()
+    const from = sections.findIndex(({ id }) => id === drag.id)
+    const to = sections.findIndex(({ id }) => id === targetId)
+    if (to === -1 || from === to) return
+    // Swapping only past the middle stops tabs of different widths from jumping back and forth.
+    const { left, width } = event.currentTarget.getBoundingClientRect()
+    const isPastMiddle = event.clientX > left + width / 2
+    if (isPastMiddle !== to > from) return
+    setSections(sections.toSpliced(from, 1).toSpliced(to, 0, sections[from]))
+  }
+
+  function finishDrag() {
+    if (!drag || !sections) return
+    const { previousOrder } = drag
+    setDrag(null)
+    if (sections.every(({ id }, index) => id === previousOrder[index].id)) return
+    void run(async () => {
+      try {
+        await orderNoteSections(
+          moduleId,
+          sections.map(({ id }) => id),
+        )
+      } catch (err) {
+        setSections(previousOrder)
+        throw err
+      }
+    })
+  }
+
   const addNote = () =>
     run(async () => {
       if (!section) return
@@ -188,11 +221,27 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
           {tabs.map(({ id, name }) => (
             <Tab
               key={id}
+              component="div"
               value={id}
               label={name}
+              draggable={id !== TASKS}
+              onDragStart={(event: DragEvent) => {
+                if (id === TASKS) return
+                event.dataTransfer.effectAllowed = 'move'
+                event.dataTransfer.setData('application/x-note-section', String(id))
+                setDrag({ id, previousOrder: sections })
+              }}
+              onDragOver={(event: DragEvent) => moveDraggedTab(event, id)}
+              onDrop={(event: DragEvent) => event.preventDefault()}
+              onDragEnd={finishDrag}
               id={`module-tab-${id}`}
               aria-controls={id === activeTab ? `module-tabpanel-${id}` : undefined}
-              sx={{ textTransform: 'none', fontSize: 16, fontWeight: 600 }}
+              sx={{
+                textTransform: 'none',
+                fontSize: 16,
+                fontWeight: 600,
+                opacity: id === drag?.id ? 0.5 : undefined,
+              }}
             />
           ))}
         </Tabs>
