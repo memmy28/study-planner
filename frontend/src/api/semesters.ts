@@ -1,7 +1,7 @@
 import { request } from './client.ts'
 import type { Semester, User } from '../types.ts'
 
-type SemesterInput = Omit<Semester, 'id'>
+export type SemesterInput = Omit<Semester, 'id'>
 
 export const createSemester = (studyCourseId: number, semester: SemesterInput) =>
   request<User>('/semesters', 'POST', { studyCourseId, ...semester })

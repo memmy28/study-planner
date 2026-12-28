@@ -38,8 +38,7 @@ export default function SemesterHeading({
       badge={
         <>
           <SemesterMenu
-            studyCourseId={studyCourse.id}
-            semesters={studyCourse.semesters}
+            studyCourse={studyCourse}
             selectedId={semester.id}
             onSelect={selectSemester}
           />
