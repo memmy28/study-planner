@@ -11,11 +11,15 @@ import {
   MenuItem,
   Typography,
 } from '@mui/material'
-import { CaretDownIcon, CheckIcon, GearSixIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, GearSixIcon } from '@phosphor-icons/react'
 import { activateStudyCourse } from '../api/studyCourses.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import { formatPossessive } from '../format.ts'
+import CloudMenuSurface from './CloudMenuSurface.tsx'
 import StarIcon from './StarIcon.tsx'
+import { CLOUD_PADDING } from './cloudPath.ts'
+
+const menuItemSx = { gap: 1.5, px: `${CLOUD_PADDING.left + 20}px`, py: 1.25 }
 
 interface StudyCourseSwitcherProps {
   onNavigate?: () => void
@@ -90,16 +94,34 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
         anchorEl={anchor}
         open={Boolean(anchor)}
         onClose={closeMenu}
-        slotProps={{ paper: { sx: { width: 300, mt: 0.5, borderRadius: 2 } } }}
+        slotProps={{
+          paper: {
+            component: CloudMenuSurface,
+            sx: {
+              display: 'flex',
+              flexDirection: 'column',
+              width: 340,
+              mt: '-36px',
+              overflow: 'visible',
+              background: 'none',
+              boxShadow: 'none',
+            },
+          },
+          list: { sx: { minHeight: 0, overflowY: 'auto', p: 0 } },
+        }}
       >
-        {activeFirst.map((course) => {
+        {activeFirst.map((course, index) => {
           const active = course.id === studyCourse?.id
           return (
             <MenuItem
               key={course.id}
               selected={active}
               onClick={() => switchTo(course.id)}
-              sx={{ gap: 1.5, py: 1.25, whiteSpace: 'normal' }}
+              sx={{
+                ...menuItemSx,
+                ...(index === 0 && { pt: `${CLOUD_PADDING.top + 8}px` }),
+                whiteSpace: 'normal',
+              }}
             >
               <Avatar
                 sx={{
@@ -117,11 +139,18 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
                 secondary={active ? 'Aktiver Studiengang' : undefined}
                 sx={{ overflowWrap: 'anywhere' }}
               />
-              {active && <CheckIcon size={18} style={{ flexShrink: 0 }} />}
+              {active && (
+                <Box
+                  aria-hidden
+                  sx={{ display: 'flex', flexShrink: 0, rotate: '-12deg', color: 'primary.main' }}
+                >
+                  <StarIcon size={22} />
+                </Box>
+              )}
             </MenuItem>
           )
         })}
-        <Divider />
+        <Divider sx={{ '&&': { my: 0 } }} />
         <MenuItem
           component={Link}
           to="/studium"
@@ -129,7 +158,7 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
             closeMenu()
             onNavigate?.()
           }}
-          sx={{ gap: 1.5, py: 1.25 }}
+          sx={{ ...menuItemSx, pb: `${CLOUD_PADDING.bottom + 14}px` }}
         >
           <ListItemIcon sx={{ justifyContent: 'center', width: 36 }}>
             <GearSixIcon size={20} />
