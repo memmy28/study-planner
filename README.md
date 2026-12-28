@@ -81,13 +81,13 @@ Both servers then start in the background when you log in, and still pick up cod
 In `backend/data/study-planner.db`, created the first time the backend starts.
 It is not committed to git. Delete the file to start with an empty database.
 
-Tables: `study_courses`, `semester` (each belongs to one study course), `users` (with their active study course), `user_study_courses` (which study courses a user has), `module`, `module_semester` (which semesters a module runs in), `professor`, `lecture`, `grade` (one attempt at a module), `grading_part`, `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course, and optionally to a module), `note_section` (the note areas of a module), `note`, `note_file` (uploaded images and documents, stored inside the database).
+Tables: `study_courses`, `semester` (each belongs to one study course), `users` (with their active study course), `user_study_courses` (which study courses a user has), `module`, `module_semester` (which semesters a module runs in), `professor`, `lecture`, `grade` (one attempt at a module), `grading_part`, `sessions` (who is logged in), `tasks` (each task belongs to a user and a study course, and optionally to a module), `note_section` (the note areas of a module), `note`, `note_file` (uploaded images and documents, stored inside the database), `link` (each belongs to a user and a study course).
 
 The text of a note is stored as JSON in the format of the Tiptap editor. Drawings are part of that JSON: each line is stored with its color, size and points. A note can have at most 5 MB, not counting its files. Lists such as the notes of a section are not stored as arrays: each note stores the ID of its section, and the API builds the array. The details of a task are also stored as a note, which has the ID of the task instead of a section.
 
 ## API
 
-All `/api/user`, `/api/tasks`, `/api/modules`, `/api/note-sections`, `/api/notes`, `/api/files`, `/api/grading-parts`, `/api/professors`, `/api/semesters` and `/api/study-courses` routes need a login.
+All `/api/user`, `/api/tasks`, `/api/modules`, `/api/note-sections`, `/api/notes`, `/api/files`, `/api/grading-parts`, `/api/links`, `/api/professors`, `/api/semesters` and `/api/study-courses` routes need a login.
 
 | Method | URL | What it does |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ All `/api/user`, `/api/tasks`, `/api/modules`, `/api/note-sections`, `/api/notes
 | POST | `/api/study-courses` | Add a study course (`name`) |
 | PATCH | `/api/study-courses/:id` | Rename a study course |
 | POST | `/api/study-courses/:id/activate` | Switch to a study course |
-| DELETE | `/api/study-courses/:id` | Delete a study course without semesters, including its tasks |
+| DELETE | `/api/study-courses/:id` | Delete a study course without semesters, including its tasks and links |
 | POST | `/api/semesters` | Add a semester (`studyCourseId`, `kind`, `year`, `startDate`, `endDate`) |
 | PUT | `/api/semesters/:id` | Change a semester |
 | DELETE | `/api/semesters/:id` | Delete a semester and the modules that only run in it |
@@ -122,6 +122,9 @@ All `/api/user`, `/api/tasks`, `/api/modules`, `/api/note-sections`, `/api/notes
 | GET | `/api/files/:id` | Open a file |
 | DELETE | `/api/files/:id` | Delete a file and remove it from the notes |
 | PATCH | `/api/grading-parts/:id` | Tick off a grading part (`done`) |
+| GET | `/api/links` | List the links of the active study course |
+| POST | `/api/links` | Add a link (`title`, `url`) |
+| DELETE | `/api/links/:id` | Delete a link |
 | GET | `/api/professors` | List your professors |
 | GET | `/api/tasks` | List tasks of the active study course, or of one module with `?moduleId=` |
 | POST | `/api/tasks` | Create a task (`title`, `subject`, `dueDate`, `important`, `moduleId`) |

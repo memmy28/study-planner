@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import authRouter from './routes/auth.ts'
 import filesRouter from './routes/files.ts'
 import gradingPartsRouter from './routes/gradingParts.ts'
+import linksRouter from './routes/links.ts'
 import modulesRouter from './routes/modules.ts'
 import noteSectionsRouter from './routes/noteSections.ts'
 import notesRouter from './routes/notes.ts'
@@ -21,6 +22,7 @@ app.use(cookieParser())
 app.use('/api/auth', authRouter)
 app.use('/api/files', requireUser, filesRouter)
 app.use('/api/grading-parts', requireUser, gradingPartsRouter)
+app.use('/api/links', requireUser, linksRouter)
 app.use('/api/modules', requireUser, modulesRouter)
 app.use('/api/note-sections', requireUser, noteSectionsRouter)
 app.use('/api/notes', requireUser, notesRouter)

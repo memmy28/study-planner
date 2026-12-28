@@ -145,6 +145,14 @@ db.exec(`
     important  INTEGER NOT NULL DEFAULT 0,
     done       INTEGER NOT NULL DEFAULT 0,
     created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS link (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    study_course_id INTEGER NOT NULL REFERENCES study_courses(id) ON DELETE CASCADE,
+    title           TEXT    NOT NULL,
+    url             TEXT    NOT NULL
   )
 `)
 
