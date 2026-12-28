@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Alert, Box, Button, GlobalStyles, Paper, Stack, Tooltip } from '@mui/material'
+import { Alert, Box, Button, GlobalStyles, IconButton, Paper, Stack } from '@mui/material'
 import { InfoIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { deleteModule, getModule, updateModuleStatus } from '../api/modules.ts'
 import { getModuleAccent } from '../color.ts'
@@ -15,8 +15,6 @@ import type { Module, ModuleStatus } from '../types.ts'
 // Menus, dialogs and tooltips are rendered outside of the page, next to those of the sidebar.
 const PAGE_OVERLAYS =
   'body > .MuiModal-root:not(.MuiDrawer-root, .app-menu), body > .MuiPopper-root'
-
-const iconButtonSx = { minWidth: 0, px: 1 }
 
 export default function ModulePage() {
   const moduleId = Number(useParams().moduleId)
@@ -93,27 +91,19 @@ export default function ModulePage() {
                   <ModuleInfo module={module} detailed />
                 </Box>
                 <Stack direction="row" spacing={1}>
-                  <Tooltip title="Bearbeiten">
-                    <Button
-                      variant="outlined"
-                      sx={iconButtonSx}
-                      component={Link}
-                      to={`/modul/${moduleId}/bearbeiten`}
-                      aria-label={`${module.name} bearbeiten`}
-                    >
-                      <PencilSimpleIcon size={20} />
-                    </Button>
-                  </Tooltip>
-                  <Tooltip title="Löschen">
-                    <Button
-                      variant="outlined"
-                      sx={iconButtonSx}
-                      aria-label={`${module.name} löschen`}
-                      onClick={() => setConfirming(true)}
-                    >
-                      <TrashIcon size={20} />
-                    </Button>
-                  </Tooltip>
+                  <IconButton
+                    component={Link}
+                    to={`/modul/${moduleId}/bearbeiten`}
+                    aria-label={`${module.name} bearbeiten`}
+                  >
+                    <PencilSimpleIcon size={20} />
+                  </IconButton>
+                  <IconButton
+                    aria-label={`${module.name} löschen`}
+                    onClick={() => setConfirming(true)}
+                  >
+                    <TrashIcon size={20} />
+                  </IconButton>
                 </Stack>
               </Paper>
             )}
