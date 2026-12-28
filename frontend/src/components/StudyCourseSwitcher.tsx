@@ -11,7 +11,7 @@ import {
   MenuItem,
   Typography,
 } from '@mui/material'
-import { CaretDownIcon, CheckIcon, GearSixIcon, NotebookIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, CheckIcon, GearSixIcon } from '@phosphor-icons/react'
 import { activateStudyCourse } from '../api/studyCourses.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import { formatPossessive } from '../format.ts'
@@ -52,18 +52,16 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
         aria-expanded={Boolean(anchor)}
         onClick={(event) => setAnchor(event.currentTarget)}
         sx={{
-          gap: 1.25,
-          px: 1,
+          gap: 1,
+          px: 0.5,
           py: 1,
-          mb: 1,
+          mb: 3,
           textAlign: 'left',
-          '& .logo, & .logo-star': {
-            transition: 'rotate 250ms, scale 250ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+          '& .logo': {
+            transition: 'rotate 250ms cubic-bezier(0.34, 1.56, 0.64, 1)',
             '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           },
-          '& .logo-star': { scale: '0' },
-          '&:hover .logo, &.Mui-focusVisible .logo': { rotate: '-8deg' },
-          '&:hover .logo-star, &.Mui-focusVisible .logo-star': { scale: '1' },
+          '&:hover .logo, &.Mui-focusVisible .logo': { rotate: '18deg' },
           '&.Mui-focusVisible .MuiTypography-root': {
             textDecoration: 'underline',
             textUnderlineOffset: 4,
@@ -72,33 +70,10 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
       >
         <Box
           className="logo"
-          sx={{
-            position: 'relative',
-            display: 'grid',
-            placeItems: 'center',
-            flexShrink: 0,
-            width: 34,
-            height: 34,
-            borderRadius: 1,
-            bgcolor: 'primary.main',
-            color: 'primary.contrastText',
-          }}
+          aria-hidden
+          sx={{ display: 'flex', flexShrink: 0, rotate: '-12deg', color: 'primary.main' }}
         >
-          <NotebookIcon size={22} weight="fill" />
-          <Box
-            className="logo-star"
-            aria-hidden
-            sx={{
-              position: 'absolute',
-              top: -9,
-              right: -9,
-              display: 'flex',
-              color: 'primary.main',
-              '& polygon': { stroke: (theme) => theme.vars.palette.sidebar, strokeWidth: 20 },
-            }}
-          >
-            <StarIcon size={22} />
-          </Box>
+          <StarIcon size={46} />
         </Box>
         <Typography
           variant="h2"
