@@ -85,6 +85,12 @@ export interface Session {
   googleClientId: string | null
 }
 
+export interface Link {
+  id: number
+  title: string
+  url: string
+}
+
 export interface Task {
   id: number
   title: string

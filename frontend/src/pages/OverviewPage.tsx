@@ -1,24 +1,28 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Alert, Box, Tab, Tabs } from '@mui/material'
-import { CalendarBlankIcon } from '@phosphor-icons/react'
+import { Alert, Box, Button, Tab, Tabs } from '@mui/material'
+import { CalendarBlankIcon, PlusIcon } from '@phosphor-icons/react'
 import { setGradingPartDone } from '../api/gradingParts.ts'
+import { createLink, deleteLink, getLinks } from '../api/links.ts'
 import { getModules } from '../api/modules.ts'
 import { useUser } from '../auth/useAuth.ts'
 import EmptyState from '../components/EmptyState.tsx'
 import GradingPartCalendar from '../components/GradingPartCalendar.tsx'
 import GradingPartList from '../components/GradingPartList.tsx'
+import LinkDialog from '../components/LinkDialog.tsx'
+import LinkList from '../components/LinkList.tsx'
 import ModuleTable from '../components/ModuleTable.tsx'
 import SemesterHeading from '../components/SemesterHeading.tsx'
 import Timetable from '../components/Timetable.tsx'
 import { getGradingParts, type GradingPartEntry } from '../gradingParts.ts'
-import type { Module } from '../types.ts'
+import type { Link, Module } from '../types.ts'
 import { useSelectedSemester } from '../useSelectedSemester.ts'
 
 const TAB_LABELS = {
   stundenplan: 'Stundenplan',
   pruefungsphase: 'Prüfungsphase',
   module: 'Module',
+  links: 'Links',
 }
 
 type TabName = keyof typeof TAB_LABELS
@@ -29,6 +33,8 @@ const isTabName = (value: string | null): value is TabName =>
 export default function OverviewPage() {
   const { studyCourse } = useUser()
   const [allModules, setAllModules] = useState<Module[] | null>(null)
+  const [links, setLinks] = useState<Link[] | null>(null)
+  const [addingLink, setAddingLink] = useState(false)
   const [error, setError] = useState('')
   const semester = useSelectedSemester()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -41,6 +47,14 @@ export default function OverviewPage() {
       .catch((err: Error) => setError(err.message))
   }, [])
 
+  const studyCourseId = studyCourse?.id
+
+  useEffect(() => {
+    getLinks()
+      .then(setLinks)
+      .catch((err: Error) => setError(err.message))
+  }, [studyCourseId])
+
   if (!studyCourse) return null
 
   if (!semester) {
@@ -52,6 +66,16 @@ export default function OverviewPage() {
         </EmptyState>
       </>
     )
+  }
+
+  async function removeLink({ id }: Link) {
+    try {
+      await deleteLink(id)
+      setLinks(await getLinks())
+      setError('')
+    } catch (err) {
+      setError((err as Error).message)
+    }
   }
 
   async function toggleDone({ id, done }: GradingPartEntry) {
@@ -121,7 +145,31 @@ export default function OverviewPage() {
             </Box>
           )}
           {tab === 'module' && <ModuleTable modules={modules} />}
+          {tab === 'links' && links && (
+            <>
+              <LinkList links={links} onDelete={removeLink} />
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+                <Button
+                  variant="contained"
+                  startIcon={<PlusIcon />}
+                  onClick={() => setAddingLink(true)}
+                >
+                  Neuen Link hinzufügen
+                </Button>
+              </Box>
+            </>
+          )}
         </Box>
+      )}
+
+      {addingLink && (
+        <LinkDialog
+          onClose={() => setAddingLink(false)}
+          onSave={async (link) => {
+            await createLink(link)
+            setLinks(await getLinks())
+          }}
+        />
       )}
     </>
   )
