@@ -50,6 +50,25 @@ npm run dev
 
 Then open http://localhost:2400.
 
+## Start automatically with Windows
+
+Run this once in PowerShell, in the project folder. It adds a shortcut to your Startup folder:
+
+```
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath("Startup"))\Study Planner.lnk")
+$shortcut.TargetPath = "$PSHOME\powershell.exe"
+$shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PWD\scripts\start.ps1`""
+$shortcut.WindowStyle = 7
+$shortcut.Save()
+```
+
+Both servers then start in the background when you log in, and still pick up code changes. Servers that are already running are left alone.
+
+- Stop them: `powershell -ExecutionPolicy Bypass -File scripts/stop.ps1`. Do this before using the two terminals above.
+- Start them again: `powershell -ExecutionPolicy Bypass -File scripts/start.ps1`
+- Logs: `%LOCALAPPDATA%\study-planner`
+- Turn it off: press Win+R, open `shell:startup` and delete **Study Planner**.
+
 ## Check types
 
 `npm run dev` does not stop on type errors. Your editor shows them, or run:
