@@ -69,8 +69,8 @@ export default function SemesterDialog({ semester, onSave, onClose }: SemesterDi
                 required
                 fullWidth
               >
-                <MenuItem value="winter">Wintersemester</MenuItem>
-                <MenuItem value="summer">Sommersemester</MenuItem>
+                <MenuItem value="winter">WiSe</MenuItem>
+                <MenuItem value="summer">SoSe</MenuItem>
               </TextField>
               <TextField
                 size="small"

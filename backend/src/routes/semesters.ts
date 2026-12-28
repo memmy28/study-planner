@@ -7,7 +7,7 @@ import { isValidDate } from '../validation.ts'
 const router = Router()
 
 function validate({ kind, year, startDate, endDate }: Record<string, unknown>): string | null {
-  if (kind !== 'winter' && kind !== 'summer') return 'Bitte wähle Winter- oder Sommersemester.'
+  if (kind !== 'winter' && kind !== 'summer') return 'Bitte wähle WiSe oder SoSe.'
   if (!Number.isInteger(year) || Number(year) < 1000 || Number(year) > 9999) {
     return 'Das Jahr muss vier Ziffern haben.'
   }

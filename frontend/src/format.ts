@@ -16,9 +16,9 @@ export const formatDate = (date: string) =>
   })
 
 export function formatSemester({ kind, year }: Pick<Semester, 'kind' | 'year'>) {
-  if (kind === 'summer') return `Sommersemester ${year}`
+  if (kind === 'summer') return `SoSe ${year}`
   const nextYear = String((year + 1) % 100).padStart(2, '0')
-  return `Wintersemester ${year}/${nextYear}`
+  return `WiSe ${year}/${nextYear}`
 }
 
 export function getSemesterPhase({ startDate, endDate }: Semester): SemesterPhase {
