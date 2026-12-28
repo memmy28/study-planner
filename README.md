@@ -65,7 +65,7 @@ $shortcut.Save()
 
 A double-click starts both servers in the background and opens the app in your browser. The servers still pick up code changes. Servers that are already running are left alone.
 
-- Stop them: `powershell -ExecutionPolicy Bypass -File scripts/stop.ps1`. Do this before using the two terminals above. Closing the browser does not stop them.
+- Stop them: click **App beenden** in the settings, which also closes the browser tab, or run `powershell -ExecutionPolicy Bypass -File scripts/stop.ps1`. Do this before using the two terminals above. Closing the browser does not stop them.
 - Start them without opening the browser: `powershell -ExecutionPolicy Bypass -File scripts/start.ps1`
 - Logs: `%LOCALAPPDATA%\study-planner`
 
@@ -87,13 +87,14 @@ The text of a note is stored as JSON in the format of the Tiptap editor. Drawing
 
 ## API
 
-All `/api/user`, `/api/tasks`, `/api/modules`, `/api/note-sections`, `/api/notes`, `/api/files`, `/api/grading-parts`, `/api/links`, `/api/professors`, `/api/semesters` and `/api/study-courses` routes need a login.
+All `/api/app`, `/api/user`, `/api/tasks`, `/api/modules`, `/api/note-sections`, `/api/notes`, `/api/files`, `/api/grading-parts`, `/api/links`, `/api/professors`, `/api/semesters` and `/api/study-courses` routes need a login.
 
 | Method | URL | What it does |
 | --- | --- | --- |
 | GET | `/api/auth/session` | The logged-in user, or `null` |
 | POST | `/api/auth/google` | Log in with a Google token |
 | POST | `/api/auth/logout` | Log out |
+| POST | `/api/app/stop` | Stop the backend and the frontend (runs `scripts/stop.ps1`) |
 | PATCH | `/api/user` | Change your display name (`displayName`, empty for your Google first name) |
 | POST | `/api/study-courses` | Add a study course (`name`) |
 | PATCH | `/api/study-courses/:id` | Rename a study course |

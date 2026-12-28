@@ -8,6 +8,8 @@ export const waitForSaves = () => pendingSaves
 
 export const hasDraft = (noteId: number) => drafts.has(noteId)
 
+export const hasDrafts = () => drafts.size > 0
+
 export const keepDraft = (noteId: number, changes: NoteChanges) =>
   drafts.set(noteId, { ...drafts.get(noteId), ...changes })
 
@@ -38,5 +40,5 @@ export async function loadNote(noteId: number) {
 }
 
 window.addEventListener('beforeunload', (event) => {
-  if (drafts.size > 0) event.preventDefault()
+  if (hasDrafts()) event.preventDefault()
 })

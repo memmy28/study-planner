@@ -1,5 +1,6 @@
 import cookieParser from 'cookie-parser'
 import express, { type NextFunction, type Request, type Response } from 'express'
+import appRouter from './routes/app.ts'
 import authRouter from './routes/auth.ts'
 import filesRouter from './routes/files.ts'
 import gradingPartsRouter from './routes/gradingParts.ts'
@@ -19,6 +20,7 @@ const port = Number(process.env.PORT ?? 3001)
 
 app.use(express.json({ limit: '5mb' }))
 app.use(cookieParser())
+app.use('/api/app', requireUser, appRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/files', requireUser, filesRouter)
 app.use('/api/grading-parts', requireUser, gradingPartsRouter)
