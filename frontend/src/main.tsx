@@ -1,3 +1,4 @@
+import '@fontsource/faculty-glyphic'
 import '@fontsource/metal-mania'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

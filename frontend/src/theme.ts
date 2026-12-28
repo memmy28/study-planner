@@ -39,7 +39,7 @@ const theme = createTheme({
     },
   },
   typography: {
-    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
+    fontFamily: '"Faculty Glyphic", system-ui, sans-serif',
     h1: { fontFamily: headingFont, fontSize: 'clamp(2.3rem, 6vw, 3.1rem)', fontWeight: 400 },
     h2: { fontFamily: headingFont, fontSize: '1.4rem', fontWeight: 400 },
     button: { textTransform: 'none', fontWeight: 600 },
