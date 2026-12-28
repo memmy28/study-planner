@@ -21,7 +21,7 @@ export default function ColorField({ value, onChange }: ColorFieldProps) {
       onChange={onChange}
       helperText={
         hasLowContrast && (
-          <Box component="span" role="status" sx={{ color: 'warning.main' }}>
+          <Box component="span" role="status" sx={{ color: 'info.main' }}>
             Zu wenig Kontrast zum Hintergrund. Wähle eine hellere Farbe.
           </Box>
         )
