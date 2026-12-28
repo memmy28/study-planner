@@ -1,12 +1,12 @@
 # study-planner
 This is gonna be a website for a study planner.
 
-- `frontend/`: React (Vite), React Router, MUI Material, Phosphor Icons
-- `backend/`: Express API with a SQLite database
+- `frontend/`: React (Vite) with TypeScript, React Router, MUI Material, Phosphor Icons
+- `backend/`: Express API in TypeScript with a SQLite database
 
 ## Setup (once)
 
-Needs Node.js 22.12 or newer.
+Needs Node.js 22.18 or newer.
 
 ```
 cd backend
@@ -49,6 +49,13 @@ npm run dev
 ```
 
 Then open http://localhost:2400.
+
+## Check types
+
+`npm run dev` does not stop on type errors. Your editor shows them, or run:
+
+- `npm run typecheck` in `backend`
+- `npm run build` in `frontend`
 
 ## Where data is stored
 

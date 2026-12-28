@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { googleLogout } from '@react-oauth/google'
 import { Alert, Box, CircularProgress } from '@mui/material'
-import * as authApi from '../api/auth.js'
-import { AuthContext } from './useAuth.js'
+import * as authApi from '../api/auth.ts'
+import type { Session } from '../types.ts'
+import { AuthContext } from './useAuth.ts'
 
-export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null) // null = still loading
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null) // null = still loading
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -29,12 +30,12 @@ export function AuthProvider({ children }) {
     )
   }
 
-  async function login(credential) {
+  const login = async (credential: string) => {
     const { user } = await authApi.loginWithGoogle(credential)
     setSession({ ...session, user })
   }
 
-  async function logout() {
+  const logout = async () => {
     await authApi.logout()
     googleLogout()
     setSession({ ...session, user: null })

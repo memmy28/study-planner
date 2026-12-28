@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "main": "src/server.js",
+  "main": "src/server.ts",
   "scripts": {
-    "dev": "nodemon --env-file-if-exists=.env src/server.js",
-    "start": "node --env-file-if-exists=.env src/server.js"
+    "dev": "nodemon src/server.ts",
+    "start": "node --env-file-if-exists=.env src/server.ts",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
@@ -15,13 +16,22 @@
     "google-auth-library": "^11.4.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "nodemon": "^3.1.14",
+    "typescript": "^7.1.2"
   },
   "nodemonConfig": {
     "watch": [
       "src",
       ".env"
     ],
-    "ext": "js,env"
+    "ext": "ts,env",
+    "exec": "node --env-file-if-exists=.env"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

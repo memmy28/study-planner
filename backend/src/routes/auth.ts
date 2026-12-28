@@ -1,13 +1,14 @@
 import { Router } from 'express'
-import { OAuth2Client } from 'google-auth-library'
-import db from '../db.js'
-import { endSession, getSessionUser, startSession } from '../session.js'
+import { OAuth2Client, type TokenPayload } from 'google-auth-library'
+import db from '../db.ts'
+import { endSession, getSessionUser, startSession } from '../session.ts'
+import type { User, UserRow } from '../types.ts'
 
 const router = Router()
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || null
 const google = new OAuth2Client()
 
-const toUser = (row) => ({
+const toUser = (row: UserRow): User => ({
   id: row.id,
   email: row.email,
   name: row.name,
@@ -27,7 +28,7 @@ router.post('/google', async (req, res) => {
     return res.status(503).json({ error: 'Die Google-Anmeldung ist noch nicht eingerichtet.' })
   }
 
-  let profile
+  let profile: TokenPayload | undefined
   try {
     // Checks that Google really issued this token, and issued it for our app.
     const ticket = await google.verifyIdToken({
@@ -35,15 +36,16 @@ router.post('/google', async (req, res) => {
       audience: googleClientId,
     })
     profile = ticket.getPayload()
+    if (!profile?.email) throw new Error('Google sent no email address')
   } catch (err) {
-    console.error('Google login failed:', err.message)
+    console.error('Google login failed:', (err as Error).message)
     return res.status(401).json({ error: 'Die Anmeldung mit Google hat nicht geklappt.' })
   }
 
   // Create the user on the first login, refresh their details on later ones.
   const name = profile.name ?? profile.email
   const user = db
-    .prepare(
+    .prepare<[string, string, string, string, string | null], UserRow>(
       `INSERT INTO users (google_id, email, name, first_name, picture)
        VALUES (?, ?, ?, ?, ?)
        ON CONFLICT (google_id) DO UPDATE SET
@@ -53,7 +55,7 @@ router.post('/google', async (req, res) => {
          picture = excluded.picture
        RETURNING *`,
     )
-    .get(profile.sub, profile.email, name, profile.given_name ?? name, profile.picture ?? null)
+    .get(profile.sub, profile.email, name, profile.given_name ?? name, profile.picture ?? null)! // RETURNING always gives the row back
 
   startSession(res, user.id)
   res.json({ user: toUser(user) })

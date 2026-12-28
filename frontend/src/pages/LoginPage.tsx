@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google'
 import { Alert, Box, Paper, Typography } from '@mui/material'
 import { NotebookIcon } from '@phosphor-icons/react'
-import { useAuth } from '../auth/useAuth.js'
+import { useAuth } from '../auth/useAuth.ts'
 
 export default function LoginPage() {
   const { googleClientId, login } = useAuth()
@@ -28,7 +28,7 @@ export default function LoginPage() {
           <Box sx={{ display: 'flex', justifyContent: 'center', colorScheme: 'light' }}>
             <GoogleOAuthProvider clientId={googleClientId} locale="de" onScriptLoadError={showGoogleError}>
               <GoogleLogin
-                onSuccess={({ credential }) => login(credential).catch((err) => setError(err.message))}
+                onSuccess={({ credential }) => login(credential ?? '').catch((err: Error) => setError(err.message))}
                 onError={showGoogleError}
               />
             </GoogleOAuthProvider>

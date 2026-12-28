@@ -1,5 +1,5 @@
 // Every request to the backend goes through this function.
-export async function request(path, method = 'GET', body) {
+export async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const res = await fetch(`/api${path}`, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
@@ -11,5 +11,5 @@ export async function request(path, method = 'GET', body) {
     const data = await res.json().catch(() => null)
     throw new Error(data?.error ?? 'Das Backend ist nicht erreichbar. Läuft es?')
   }
-  return res.status === 204 ? null : res.json()
+  return res.status === 204 ? (null as T) : res.json()
 }

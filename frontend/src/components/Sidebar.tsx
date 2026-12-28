@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ElementType } from 'react'
 import { NavLink } from 'react-router'
 import {
   Alert,
@@ -6,6 +6,7 @@ import {
   List,
   ListItem,
   ListItemButton,
+  type ListItemButtonProps,
   ListItemIcon,
   ListItemText,
   Snackbar,
@@ -18,8 +19,9 @@ import {
   HouseIcon,
   NotebookIcon,
   SignOutIcon,
+  type Icon as IconType,
 } from '@phosphor-icons/react'
-import { useAuth } from '../auth/useAuth.js'
+import { useAuth, useUser } from '../auth/useAuth.ts'
 
 // Add new pages here (and as a <Route> in App.jsx).
 const mainLinks = [
@@ -28,7 +30,12 @@ const mainLinks = [
   { label: 'ToDo-Liste', to: '/todo', icon: CheckSquareIcon },
 ]
 
-function SidebarItem({ label, icon: Icon, ...buttonProps }) {
+type SidebarItemProps = ListItemButtonProps<
+  ElementType,
+  { label: string; icon: IconType; component?: ElementType }
+>
+
+function SidebarItem({ label, icon: Icon, ...buttonProps }: SidebarItemProps) {
   return (
     <ListItem disablePadding>
       <ListItemButton
@@ -49,8 +56,9 @@ function SidebarItem({ label, icon: Icon, ...buttonProps }) {
   )
 }
 
-export default function Sidebar({ onNavigate }) {
-  const { user, logout } = useAuth()
+export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const user = useUser()
+  const { logout } = useAuth()
   const [error, setError] = useState('')
 
   const linkProps = { component: NavLink, end: true, onClick: onNavigate }
@@ -88,7 +96,7 @@ export default function Sidebar({ onNavigate }) {
         <SidebarItem
           label="Logout"
           icon={SignOutIcon}
-          onClick={() => logout().catch((err) => setError(err.message))}
+          onClick={() => logout().catch((err: Error) => setError(err.message))}
         />
       </List>
 

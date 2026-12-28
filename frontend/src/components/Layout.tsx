@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Outlet } from 'react-router'
 import { Box, Drawer, IconButton } from '@mui/material'
 import { ListIcon } from '@phosphor-icons/react'
-import Sidebar from './Sidebar.jsx'
+import Sidebar from './Sidebar.tsx'
 
 const sidebarWidth = 250
 

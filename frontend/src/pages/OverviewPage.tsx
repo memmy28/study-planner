@@ -1,10 +1,10 @@
 import { Typography } from '@mui/material'
 import { HouseIcon } from '@phosphor-icons/react'
-import { useAuth } from '../auth/useAuth.js'
-import EmptyState from '../components/EmptyState.jsx'
+import { useUser } from '../auth/useAuth.ts'
+import EmptyState from '../components/EmptyState.tsx'
 
 export default function OverviewPage() {
-  const { user } = useAuth()
+  const user = useUser()
 
   return (
     <>

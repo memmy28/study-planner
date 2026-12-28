@@ -1,6 +1,6 @@
 import { Typography } from '@mui/material'
 import { BooksIcon } from '@phosphor-icons/react'
-import EmptyState from '../components/EmptyState.jsx'
+import EmptyState from '../components/EmptyState.tsx'
 
 export default function ModulesPage() {
   return (

@@ -1,11 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router'
-import { useAuth } from './auth/useAuth.js'
-import Layout from './components/Layout.jsx'
-import LoginPage from './pages/LoginPage.jsx'
-import ModulesPage from './pages/ModulesPage.jsx'
-import OverviewPage from './pages/OverviewPage.jsx'
-import SettingsPage from './pages/SettingsPage.jsx'
-import TodoPage from './pages/TodoPage.jsx'
+import { useAuth } from './auth/useAuth.ts'
+import Layout from './components/Layout.tsx'
+import LoginPage from './pages/LoginPage.tsx'
+import ModulesPage from './pages/ModulesPage.tsx'
+import OverviewPage from './pages/OverviewPage.tsx'
+import SettingsPage from './pages/SettingsPage.tsx'
+import TodoPage from './pages/TodoPage.tsx'
 
 export default function App() {
   const { user } = useAuth()

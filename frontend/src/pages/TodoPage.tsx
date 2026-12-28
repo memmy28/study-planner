@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import {
   Alert,
   Button,
@@ -14,15 +14,16 @@ import {
   Typography,
 } from '@mui/material'
 import { CheckSquareIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
-import { createTask, deleteTask, getTasks, updateTask } from '../api/tasks.js'
-import EmptyState from '../components/EmptyState.jsx'
+import { createTask, deleteTask, getTasks, updateTask } from '../api/tasks.ts'
+import EmptyState from '../components/EmptyState.tsx'
+import type { Task } from '../types.ts'
 
 const emptyForm = { title: '', subject: '', dueDate: '' }
 
-const formatDate = (date) => new Date(`${date}T00:00`).toLocaleDateString('de-DE')
+const formatDate = (date: string) => new Date(`${date}T00:00`).toLocaleDateString('de-DE')
 
 export default function TodoPage() {
-  const [tasks, setTasks] = useState(null) // null = still loading
+  const [tasks, setTasks] = useState<Task[] | null>(null) // null = still loading
   const [form, setForm] = useState(emptyForm)
   const [error, setError] = useState('')
 
@@ -33,25 +34,26 @@ export default function TodoPage() {
   }, [])
 
   // Run a change on the backend, then reload the list. Returns true if it worked.
-  async function save(action) {
+  async function save(action: () => Promise<unknown>) {
     try {
       await action()
       setTasks(await getTasks())
       setError('')
       return true
     } catch (err) {
-      setError(err.message)
+      setError((err as Error).message)
       return false
     }
   }
 
-  async function handleSubmit(event) {
+  async function handleSubmit(event: SubmitEvent) {
     event.preventDefault()
     const saved = await save(() => createTask({ ...form, dueDate: form.dueDate || null }))
     if (saved) setForm(emptyForm)
   }
 
-  const handleChange = (event) => setForm({ ...form, [event.target.name]: event.target.value })
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm({ ...form, [event.target.name]: event.target.value })
 
   return (
     <>
@@ -107,7 +109,7 @@ export default function TodoPage() {
         <EmptyState icon={CheckSquareIcon}>Noch keine Aufgaben. Füge deine erste hinzu!</EmptyState>
       )}
 
-      {tasks?.length > 0 && (
+      {tasks && tasks.length > 0 && (
         <Paper>
           <List disablePadding>
             {tasks.map((task, index) => (

@@ -7,10 +7,10 @@ import {
   Typography,
   useColorScheme,
 } from '@mui/material'
-import { useAuth } from '../auth/useAuth.js'
+import { useUser } from '../auth/useAuth.ts'
 
 export default function SettingsPage() {
-  const { user } = useAuth()
+  const user = useUser()
   const { mode, setMode } = useColorScheme() // the choice is remembered in this browser
 
   return (
@@ -20,7 +20,7 @@ export default function SettingsPage() {
       </Typography>
 
       <Paper sx={{ p: 2, mb: 2, display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Avatar src={user.picture} alt="" slotProps={{ img: { referrerPolicy: 'no-referrer' } }}>
+        <Avatar src={user.picture ?? undefined} alt="" slotProps={{ img: { referrerPolicy: 'no-referrer' } }}>
           {user.firstName[0]}
         </Avatar>
         <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
