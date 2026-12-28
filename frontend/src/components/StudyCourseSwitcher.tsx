@@ -84,6 +84,7 @@ export default function StudyCourseSwitcher({ onNavigate, onError }: StudyCourse
       </ButtonBase>
 
       <Menu
+        className="app-menu"
         anchorEl={anchor}
         open={Boolean(anchor)}
         onClose={closeMenu}

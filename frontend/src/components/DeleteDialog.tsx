@@ -6,12 +6,14 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  type SxProps,
 } from '@mui/material'
 
 interface DeleteDialogProps {
   open: boolean
   name: string
   disabled?: boolean
+  sx?: SxProps
   children: ReactNode
   onClose: () => void
   onDelete: () => void
@@ -21,6 +23,7 @@ export default function DeleteDialog({
   open,
   name,
   disabled,
+  sx,
   children,
   onClose,
   onDelete,
@@ -28,7 +31,7 @@ export default function DeleteDialog({
   const titleId = useId()
 
   return (
-    <Dialog open={open} onClose={onClose} aria-labelledby={titleId}>
+    <Dialog open={open} onClose={onClose} sx={sx} aria-labelledby={titleId}>
       <DialogTitle id={titleId} sx={{ overflowWrap: 'anywhere' }}>
         {name} löschen?
       </DialogTitle>

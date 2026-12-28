@@ -2,6 +2,7 @@ import { useState, type MouseEvent } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router'
 import { Box, Chip, IconButton, Link, Paper, Typography } from '@mui/material'
 import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
+import { getModuleAccent } from '../color.ts'
 import { MODULE_STATUS_LABELS } from '../labels.ts'
 import type { Module } from '../types.ts'
 import ModuleDeleteDialog from './ModuleDeleteDialog.tsx'
@@ -29,6 +30,7 @@ export default function ModuleCard({ module, onDelete }: ModuleCardProps) {
         component="article"
         onClick={openModule}
         sx={{
+          ...getModuleAccent(color),
           p: 2,
           borderLeft: `4px solid ${color}`,
           cursor: 'pointer',
@@ -64,6 +66,7 @@ export default function ModuleCard({ module, onDelete }: ModuleCardProps) {
       <ModuleDeleteDialog
         open={confirming}
         name={name}
+        color={color}
         onClose={() => setConfirming(false)}
         onDelete={onDelete}
       />

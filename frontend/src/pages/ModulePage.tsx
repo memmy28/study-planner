@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { Alert, Box, Button, Paper, Stack, Tooltip } from '@mui/material'
+import { Alert, Box, Button, GlobalStyles, Paper, Stack, Tooltip } from '@mui/material'
 import { InfoIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { deleteModule, getModule, updateModuleStatus } from '../api/modules.ts'
+import { getModuleAccent } from '../color.ts'
 import BackButton from '../components/BackButton.tsx'
 import HeadingRow from '../components/HeadingRow.tsx'
 import ModuleDeleteDialog from '../components/ModuleDeleteDialog.tsx'
@@ -10,6 +11,10 @@ import ModuleInfo from '../components/ModuleInfo.tsx'
 import ModuleStatusMenu from '../components/ModuleStatusMenu.tsx'
 import NoteSections from '../components/notes/NoteSections.tsx'
 import type { Module, ModuleStatus } from '../types.ts'
+
+// Menus, dialogs and tooltips are rendered outside of the page, next to those of the sidebar.
+const PAGE_OVERLAYS =
+  'body > .MuiModal-root:not(.MuiDrawer-root, .app-menu), body > .MuiPopper-root'
 
 const iconButtonSx = { minWidth: 0, px: 1 }
 
@@ -45,9 +50,12 @@ export default function ModulePage() {
     }
   }
 
+  const accent = module && getModuleAccent(module.color)
+
   return (
-    <>
-      <BackButton />
+    <Box sx={{ ...accent, flex: 1, display: 'flex', flexDirection: 'column' }}>
+      {accent && <GlobalStyles styles={{ [PAGE_OVERLAYS]: accent }} />}
+      {(module || error) && <BackButton />}
       <Stack useFlexGap spacing={3}>
         {error && <Alert severity="error">{error}</Alert>}
         {module && (
@@ -115,12 +123,13 @@ export default function ModulePage() {
             <ModuleDeleteDialog
               open={confirming}
               name={module.name}
+              color={module.color}
               onClose={() => setConfirming(false)}
               onDelete={handleDelete}
             />
           </>
         )}
       </Stack>
-    </>
+    </Box>
   )
 }
