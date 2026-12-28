@@ -6,6 +6,7 @@ import { deleteModule, getModules } from '../api/modules.ts'
 import { deleteSemester } from '../api/semesters.ts'
 import { useAuth, useUser } from '../auth/useAuth.ts'
 import EmptyState from '../components/EmptyState.tsx'
+import HeadingRow from '../components/HeadingRow.tsx'
 import SemesterHeading from '../components/SemesterHeading.tsx'
 import SemesterSection from '../components/SemesterSection.tsx'
 import type { Module } from '../types.ts'
@@ -38,7 +39,20 @@ export default function ModulesPage() {
 
   return (
     <>
-      <SemesterHeading title="Module" semester={semester} />
+      {semester ? (
+        <SemesterHeading title="Module" semester={semester} />
+      ) : (
+        <HeadingRow variant="h1" title="Module">
+          <Button
+            component={Link}
+            to={`/studium/${studyCourse.id}/semester/neu`}
+            variant="contained"
+            startIcon={<PlusIcon />}
+          >
+            Neues Semester hinzufügen
+          </Button>
+        </HeadingRow>
+      )}
 
       {error && (
         <Alert severity="error" sx={{ mt: 3 }}>
@@ -47,20 +61,9 @@ export default function ModulesPage() {
       )}
 
       {!semester && (
-        <>
-          <EmptyState icon={CalendarPlusIcon}>
-            Füge dein erstes Semester hinzu, um deine Module zu planen.
-          </EmptyState>
-          <Button
-            component={Link}
-            to={`/studium/${studyCourse.id}/semester/neu`}
-            variant="contained"
-            startIcon={<PlusIcon />}
-            sx={{ alignSelf: 'flex-end' }}
-          >
-            Neues Semester hinzufügen
-          </Button>
-        </>
+        <EmptyState icon={CalendarPlusIcon}>
+          Füge dein erstes Semester hinzu, um deine Module zu planen.
+        </EmptyState>
       )}
 
       {modules && semester && (
