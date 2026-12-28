@@ -20,6 +20,9 @@ export default function SettingsPage() {
         Einstellungen
       </Typography>
 
+      <Typography variant="h2" sx={{ mb: 2 }}>
+        Über mich
+      </Typography>
       <Paper sx={{ p: 2, mb: 2, display: 'flex', alignItems: 'center', gap: 2 }}>
         <Avatar src={user.picture ?? undefined} alt="" slotProps={{ img: { referrerPolicy: 'no-referrer' } }}>
           {user.displayName[0]}
@@ -34,6 +37,9 @@ export default function SettingsPage() {
 
       <DisplayNameForm />
 
+      <Typography variant="h2" sx={{ mt: 4, mb: 2 }}>
+        Allgemeine Einstellungen
+      </Typography>
       <Paper sx={{ px: 2, py: 1 }}>
         <FormControlLabel
           control={

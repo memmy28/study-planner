@@ -47,7 +47,7 @@ export default function MyStudiesPage() {
         </List>
       </Paper>
 
-      <Typography variant="h2" sx={{ fontSize: '1.1rem', fontWeight: 600, mb: 2 }}>
+      <Typography variant="h2" sx={{ mb: 2 }}>
         Weiteren Studiengang hinzufügen
       </Typography>
       <StudyCourseForm />
