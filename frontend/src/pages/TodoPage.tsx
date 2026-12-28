@@ -103,7 +103,7 @@ export default function TodoPage() {
       </Stack>
 
       {tasks?.length === 0 && (
-        <EmptyState icon={CheckSquareIcon}>Noch keine ToDos.</EmptyState>
+        <EmptyState icon={CheckSquareIcon}>Gerade steht nichts an. Füge oben eine Aufgabe hinzu.</EmptyState>
       )}
 
       {tasks && tasks.length > 0 && (

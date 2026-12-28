@@ -6,7 +6,7 @@ export default function ModulesPage() {
   return (
     <>
       <Typography variant="h1">Module</Typography>
-      <EmptyState icon={BooksIcon}>Noch keine Module.</EmptyState>
+      <EmptyState icon={BooksIcon}>Hier findest du bald alle Module deines Studiums.</EmptyState>
     </>
   )
 }
