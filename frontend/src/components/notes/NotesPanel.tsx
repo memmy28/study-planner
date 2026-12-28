@@ -9,6 +9,9 @@ import DocumentList from './DocumentList.tsx'
 import LazyNoteEditor from './LazyNoteEditor.tsx'
 
 const DOCUMENTS = 'dokumente'
+const MIN_HEIGHT = 480
+// Space taken by the heading, the tabs and the page padding, so that the panel ends within the window.
+const SPACE_AROUND_PANEL = 330
 
 interface NotesPanelProps {
   section: NoteSection
@@ -53,7 +56,13 @@ export default function NotesPanel({
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: '200px minmax(0, 1fr)' },
-        ...(fullPage ? { height: { sm: '100%' } } : { minHeight: 480 }),
+        gridTemplateRows: { sm: 'minmax(0, 1fr)' },
+        ...(fullPage
+          ? { height: { sm: '100%' } }
+          : {
+              minHeight: MIN_HEIGHT,
+              maxHeight: { sm: `max(${MIN_HEIGHT}px, calc(100dvh - ${SPACE_AROUND_PANEL}px))` },
+            }),
       }}
     >
       <Box
@@ -64,10 +73,15 @@ export default function NotesPanel({
           borderStyle: 'solid',
           borderWidth: { xs: '0 0 1px', sm: '0 1px 0 0' },
           borderColor: 'divider',
-          ...(fullPage && { minHeight: 0, overflowY: { sm: 'auto' } }),
+          minHeight: 0,
         }}
       >
-        <List component="nav" aria-label="Notizen" disablePadding sx={{ mb: 2 }}>
+        <List
+          component="nav"
+          aria-label="Notizen"
+          disablePadding
+          sx={{ mb: 2, minHeight: 0, overflowY: { sm: 'auto' } }}
+        >
           {entries.map(({ key, label }) => (
             <ListItemButton
               key={key}
@@ -87,7 +101,7 @@ export default function NotesPanel({
             </ListItemButton>
           ))}
         </List>
-        <Button variant="outlined" startIcon={<PlusIcon />} onClick={onAddNote} sx={{ mt: 'auto' }}>
+        <Button variant="outlined" startIcon={<PlusIcon />} onClick={onAddNote} sx={{ mt: 'auto', flexShrink: 0 }}>
           Neue Notiz
         </Button>
       </Box>
@@ -97,7 +111,8 @@ export default function NotesPanel({
           minWidth: 0,
           display: 'flex',
           flexDirection: 'column',
-          ...(fullPage && { minHeight: 0, overflowY: { sm: 'auto' } }),
+          minHeight: 0,
+          overflowY: { sm: 'auto' },
         }}
       >
         {showDocuments && (
