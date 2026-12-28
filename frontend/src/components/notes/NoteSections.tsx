@@ -190,6 +190,7 @@ export default function NoteSections({ moduleId }: { moduleId: number }) {
               flexDirection: 'column',
               overflow: 'auto',
               p: { xs: 2, sm: 3 },
+              pl: { md: 8 },
               bgcolor: 'background.default',
             }
           : undefined

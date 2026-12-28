@@ -21,6 +21,7 @@ import {
   type Icon as IconType,
 } from '@phosphor-icons/react'
 import { useAuth, useUser } from '../auth/useAuth.ts'
+import { SIDEBAR_WIDTH } from '../layout.ts'
 import StudyCourseSwitcher from './StudyCourseSwitcher.tsx'
 
 const setupLinks = [{ label: 'Studiengang', to: '/studiengang', icon: GraduationCapIcon }]
@@ -67,7 +68,19 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const linkProps = { component: NavLink, end: true, onClick: onNavigate }
 
   return (
-    <Box component="nav" sx={{ display: 'flex', flexDirection: 'column', height: '100%', p: 1.5 }}>
+    <Box
+      component="nav"
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: SIDEBAR_WIDTH,
+        height: '100%',
+        p: 1.5,
+        overflowY: 'auto',
+        bgcolor: 'sidebar',
+        pointerEvents: 'auto',
+      }}
+    >
       <StudyCourseSwitcher onNavigate={onNavigate} onError={setError} />
 
       <List disablePadding>
